@@ -39,3 +39,4 @@ tags: [mercado, crypto]
 ## Histórico
 - 23/09 11:22: nota criada com o preço em 95.0¢
 - 23/09 11:24 (tick 44): posição pediu atenção (Yes tinha caído para bid 73¢ no briefing). Reconferi o book — já recuperado para 85¢/95¢. Spot $2.664, bem dentro da faixa, faltam ~1,6h para o candle de resolução. Mantive a posição.
+- 23/09 12:33 (tick 51): pediu atenção de novo (Yes caiu de 92¢ para 76¢ no briefing; book agora bid 73¢/ask 97¢). Spot ETH $2.671,09 (motor), ainda bem dentro da faixa 2.600-2.700, faltam só ~30min para o candle de resolução (16:00 UTC / meio-dia ET). Book fino (liquidez $131) explica a oscilação de preço. Tese segue de pé — mantive a posição sem vender.
