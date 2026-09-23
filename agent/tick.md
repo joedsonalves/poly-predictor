@@ -70,9 +70,10 @@ maioria). Para cada item:
       `prob_estimada`, `decisao` (comprei | passar | vendi | monitorar) e `revisar_apos` (data ISO).
 
 **Por tipo de sinal:**
-- `endgame` "já passou do fim, aguardando resolução": confirme o resultado real na fonte oficial. Se já está
-  definido e o preço ainda não chegou perto de 99¢, é o melhor risco/retorno do robô — mas leia a regra (a fonte
-  da regra manda, não a notícia) e considere o risco de disputa na UMA.
+- `endgame` "passou do prazo técnico": o prazo do mercado não prova que o evento aconteceu (a eleição do
+  Marrocos de 23/09 tinha prazo técnico no mesmo dia, antes da apuração). Confirme o resultado real na fonte
+  oficial. Se já está definido e o preço ainda não chegou perto de 99¢, é o melhor risco/retorno do robô — mas
+  leia a regra (a fonte da regra manda, não a notícia) e considere o risco de disputa na UMA.
 - `endgame` antes do fim: o que ainda pode virar o resultado até o prazo? Qual a chance real disso?
 - `movers`: ache a notícia que causou o salto. Movimento justificado → talvez seguir; exagero → talvez apostar
   na volta; sem explicação → passar.
