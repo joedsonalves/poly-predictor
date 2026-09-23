@@ -7,7 +7,7 @@ condition_id: 0x2a05a76e2b6ed0515e1551faf8ae89a60be9ef9861e7cb97f3926b4803281f44
 link: https://polymarket.com/event/highest-temperature-in-austin-on-september-25-2026/highest-temperature-in-austin-on-september-25-2026-94-95f
 fim: 2026-09-25T12:00:00Z
 criado: 2026-09-23T14:22:37Z
-atualizado: 2026-09-23T14:23:00Z
+atualizado: 2026-09-23T15:01:00Z
 preco_na_analise: 0.6
 prob_estimada: 0.06
 decisao: monitorar
@@ -43,3 +43,4 @@ tags: [mercado, sports]
 ## Histórico
 - 23/09 11:22: nota criada com o preço em 40.0¢
 - 23/09 11:23 (tick 44): posição pediu atenção (No caiu de 80¢ para 60¢ bid). Confirmei no NWS: máxima prevista 99°F para sexta 25/09, bem acima da faixa 94-95°F. Livro muito fino (vol 24h $0), queda parece ruído. Mantive a posição.
+- 23/09 12:01 (tick 48): pediu atenção de novo, mas book (bid 60¢/ask 80¢) segue igual ao tick 44 e o sinal quantitativo deste tick (edge +0.133, modelo Yes 5.9%) reforça a mesma tese. Mantive a posição sem nova pesquisa no NWS.
