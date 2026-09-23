@@ -154,8 +154,11 @@ def info(name: str = TICK_TASK) -> dict | None:
     script = (
         f"$t = Get-ScheduledTask -TaskPath '{path}\\' -TaskName '{task}' -ErrorAction SilentlyContinue; "
         "if ($t) { $i = $t | Get-ScheduledTaskInfo; "
-        "[pscustomobject]@{State=[string]$t.State; LastRun=$i.LastRunTime.ToString('o'); "
-        "NextRun=$i.NextRunTime.ToString('o'); LastResult=$i.LastTaskResult; "
+        # Tarefa só com gatilho de logon não tem próxima execução: .ToString() no nulo derrubava tudo.
+        "$last = if ($i.LastRunTime) { $i.LastRunTime.ToString('o') } else { $null }; "
+        "$next = if ($i.NextRunTime) { $i.NextRunTime.ToString('o') } else { $null }; "
+        "[pscustomobject]@{State=[string]$t.State; LastRun=$last; "
+        "NextRun=$next; LastResult=$i.LastTaskResult; "
         "Command=$t.Actions[0].Execute; Args=$t.Actions[0].Arguments; Dir=$t.Actions[0].WorkingDirectory} | ConvertTo-Json -Compress }"
     )
     proc = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script], capture_output=True,
