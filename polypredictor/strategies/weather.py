@@ -261,6 +261,7 @@ class WeatherStrategy:
             for (m, _b), p_model in zip(items, probs):
                 p = blend(p_model, m, float(s.get("model_weight", 0.5)))
                 res.probs.update(token_probs(m, p))
+                res.preds.append((m, p_model, p))
                 side = best_side(m, p)
                 if not side:
                     continue

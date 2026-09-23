@@ -36,6 +36,7 @@ class Result:
     name: str
     signals: list[Signal] = field(default_factory=list)
     probs: dict[str, float] = field(default_factory=dict)  # token_id -> prob do modelo (uso nas saídas)
+    preds: list = field(default_factory=list)  # (mercado, prob SIM do modelo, prob SIM misturada) para o laboratório
     stats: dict = field(default_factory=dict)
     errors: list[str] = field(default_factory=list)
 

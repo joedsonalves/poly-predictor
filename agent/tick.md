@@ -87,11 +87,14 @@ maioria). Para cada item:
 (`[[03 - Mercados/<slug>]]`).
 
 **4. Revisão diária (só quando os parâmetros disserem PENDENTE).**
-   - Rode `pp report` e `pp portfolio`.
+   - Rode `pp report`, `pp portfolio` e `pp lab` (laboratório de edge: Brier do modelo x mercado nas previsões
+     sombra de clima e cripto).
    - Escreva `brain/06 - Revisões/<AAAA-MM-DD>.md` seguindo `brain/99 - Templates/Revisão diária.md`.
    - Para cada operação encerrada com perda (ou ganho por sorte), escreva uma lição curta em
      `brain/05 - Lições/` (o que eu pensei, o que aconteceu, o que muda).
-   - Atualize a seção "Resultados" das notas em `brain/01 - Estratégias/`.
+   - Atualize a seção "Resultados" das notas em `brain/01 - Estratégias/`, incluindo a habilidade medida no
+     laboratório. Se uma estratégia sem execução automática cumprir a regra do laboratório (habilidade > 0 e ROI
+     simulado > 0 com ≥ 300 previsões resolvidas), escreva na revisão a recomendação de religar — quem religa sou eu.
    - Se os dados justificarem claramente, ajuste **no máximo dois** parâmetros em `config.toml`, com comentário
      na própria linha explicando o porquê. Nunca mexa em `general.mode`, nos limites de risco para cima, nem
      em `auto_execute` de estratégia que ainda não provou edge.

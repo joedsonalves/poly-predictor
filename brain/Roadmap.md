@@ -25,7 +25,7 @@ Só a(s) estratégia(s) que cumpriram o critério, com banca pequena e os mesmos
 Se a fase 2 confirmar o resultado: plano maior do Claude, mais estratégias, mais capital.
 
 ## Próximas melhorias
-- [ ] Laboratório de edge: registrar a previsão de todo sinal quantitativo e medir o Brier do modelo contra o
-      mercado em milhares de mercados, sem gastar banca.
+- [x] Laboratório de edge (23/09): previsões sombra de todo mercado de clima e cripto a cada 3 h, Brier do
+      modelo × mercado e trades simulados (`pp lab`, painel e dashboard).
 - [ ] Clima v2: viés por modelo e por estação, previsão da NWS nos EUA e ajuste pelo erro observado no dia.
-- [ ] Dashboard: configurar tudo (inclusive o intervalo do tick) e acompanhar o robô pelo navegador.
+- [x] Dashboard (23/09): http://127.0.0.1:8787 — configurar tudo, inclusive o intervalo do tick.

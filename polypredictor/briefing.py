@@ -30,7 +30,7 @@ def briefing_markdown(rep: TickReport, max_research: int = 15) -> str:
         f"# Briefing — tick {rep.tick} — {fmt_local(rep.started)} (horário de Brasília)",
         f"Modo **PAPER** | patrimônio {usd(s.equity)} ({pct(s.roi, sign=True)}) | caixa {usd(s.cash)} | posições {usd(s.positions_value)} | "
         f"realizado {usd(s.realized, sign=True)} | não realizado {usd(s.unrealized, sign=True)}",
-        f"Motor levou {rep.seconds}s | catálogo: {rep.catalog}",
+        f"Motor levou {rep.seconds}s | catálogo: {rep.catalog} | laboratório: {rep.lab}",
     ]
     if daily_review_due():
         out.append("\n> [!important] REVISÃO DIÁRIA PENDENTE — siga a seção 'Revisão diária' do protocolo neste tick.")
@@ -106,6 +106,14 @@ def write_outputs(rep: TickReport) -> str:
     state = Ledger().state()
     brain.write_panel("Portfólio", portfolio_view(state, rep.marks))
     brain.write_panel("Performance", performance_view(state, rep.marks))
+    lab_panel = paths.brain / brain.PANEL_DIR / "Laboratório.md"
+    if rep.tick % 6 == 0 or not lab_panel.exists():
+        try:
+            from polypredictor.lab import lab_view
+
+            brain.write_panel("Laboratório", lab_view())
+        except Exception as exc:  # o painel é informativo; não pode derrubar o tick
+            rep.alerts.append(f"painel do laboratório: {exc}")
     top = rep.research[:8]
     last = [
         f"# Último tick: {rep.tick} em {fmt_local(rep.started)}",

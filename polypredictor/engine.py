@@ -43,6 +43,7 @@ class TickReport:
     alerts: list[str] = field(default_factory=list)
     summary: Summary | None = None
     marks: dict = field(default_factory=dict)
+    lab: dict = field(default_factory=dict)
     seconds: float = 0.0
 
     @property
@@ -121,6 +122,16 @@ def run_engine(execute: bool = True, only: list[str] | None = None) -> TickRepor
     for r in rep.results:
         probs.update(r.probs)
         rep.alerts += [f"{r.name}: {e}" for e in r.errors[:3]]
+
+    # 4b) Laboratório de edge: guardo as previsões sombra e busco resultados de mercados vencidos.
+    try:
+        from polypredictor import lab
+
+        db = lab.connect()
+        rep.lab = {"gravadas": lab.record(rep.results, ctx.now, db=db), **lab.resolve(db=db)}
+        db.close()
+    except Exception as exc:
+        rep.alerts.append(f"laboratório: {exc}")
 
     # 5) Saídas pelo modelo (só nas quantitativas; as de pesquisa quem decide é o agente).
     if execute:
