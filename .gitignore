@@ -21,6 +21,9 @@ brain/.obsidian/workspace*.json
 brain/.obsidian/cache
 brain/.trash/
 
+# Painéis que o motor regenera a cada tick (derivados do ledger; versionar geraria um PR por tick)
+brain/07 - Painel/
+
 # Claude Code: configurações locais da máquina
 .claude/settings.local.json
 

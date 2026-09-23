@@ -31,10 +31,64 @@ def cmd_market(args) -> int:
 
 def cmd_catalog(args) -> int:
     from polypredictor.catalog import Catalog
+    from polypredictor.config import paths
 
-    cat = Catalog()
-    stats = cat.sync(full=True if args.full else None)
+    paths.ensure()
+    lock = paths.data / "sweep.lock"
+    if args.full:
+        lock.write_text("varredura em andamento", encoding="utf-8")
+    try:
+        stats = Catalog().sync(full=True if args.full else None)
+    finally:
+        if args.full:
+            lock.unlink(missing_ok=True)
     print(f"Catálogo atualizado: {stats}")
+    return 0
+
+
+def cmd_engine(args) -> int:
+    from polypredictor.briefing import write_outputs
+    from polypredictor.engine import run_engine
+
+    rep = run_engine(execute=not args.dry, only=args.only)
+    print(write_outputs(rep))
+    return 0
+
+
+def cmd_scan(args) -> int:
+    from polypredictor import brain
+    from polypredictor.catalog import Catalog
+    from polypredictor.paper.ledger import Ledger
+    from polypredictor.strategies import run_all
+    from polypredictor.strategies.base import Context
+    from polypredictor.util import cents, utcnow
+
+    ctx = Context(catalog=Catalog(), now=utcnow(), tick=0, state=Ledger().state(), researched=brain.market_notes())
+    for r in run_all(ctx, only=args.only):
+        print(f"\n## {r.name} — {r.stats}" + (f" | ERROS: {r.errors[:3]}" if r.errors else ""))
+        for s in r.signals[: args.top]:
+            edge = f"edge {s.edge:+.3f} " if s.edge is not None else ""
+            print(f"- [{s.kind}{'/auto' if s.auto else ''}] {edge}{s.market.label[:90]} — {s.outcome} @ {cents(s.price)} — {s.reason} | {s.market.slug}")
+    return 0
+
+
+def cmd_note(args) -> int:
+    from polypredictor.brain import create_market_note
+    from polypredictor.portfolio import resolve_market
+
+    m = resolve_market(args.ref)
+    path, created = create_market_note(m, m.best_ask)
+    print(f"{'Criei' if created else 'Já existia'} a nota: {path}")
+    return 0
+
+
+def cmd_report(args) -> int:
+    from polypredictor.paper.ledger import Ledger
+    from polypredictor.portfolio import position_marks
+    from polypredictor.report import performance_view
+
+    state = Ledger().state()
+    print(performance_view(state, position_marks(state)))
     return 0
 
 
@@ -97,7 +151,7 @@ def cmd_settle(args) -> int:
 def cmd_ship(args) -> int:
     from polypredictor import gitops
 
-    url = gitops.ship(args.title, args.body or "", prefix=args.prefix)
+    url = gitops.ship(args.title, args.body or "", prefix=args.prefix, paths=args.paths or None)
     print(url or "Nada para enviar: working tree limpo e main sincronizada.")
     return 0
 
@@ -146,6 +200,23 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("settle", help="liquida posições de mercados já resolvidos")
     s.set_defaults(func=cmd_settle)
 
+    s = sub.add_parser("engine", help="roda só a parte determinística do tick e imprime o briefing")
+    s.add_argument("--dry", action="store_true", help="não executa ordens")
+    s.add_argument("--only", nargs="*", help="só estas estratégias")
+    s.set_defaults(func=cmd_engine)
+
+    s = sub.add_parser("scan", help="mostra os sinais atuais das estratégias sem executar")
+    s.add_argument("--only", nargs="*", help="só estas estratégias (arb, crypto, weather, endgame, movers, new_markets, smart_money)")
+    s.add_argument("--top", type=int, default=8)
+    s.set_defaults(func=cmd_scan)
+
+    s = sub.add_parser("note", help="cria a nota do mercado no cérebro a partir do template")
+    s.add_argument("ref")
+    s.set_defaults(func=cmd_note)
+
+    s = sub.add_parser("report", help="performance por estratégia e calibração")
+    s.set_defaults(func=cmd_report)
+
     s = sub.add_parser("catalog", help="atualiza o catálogo local de mercados")
     s.add_argument("--full", action="store_true", help="força a varredura completa (~2 min)")
     s.set_defaults(func=cmd_catalog)
@@ -154,6 +225,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("-t", "--title", required=True, help="título em primeira pessoa")
     s.add_argument("-b", "--body", default="", help="corpo do PR em primeira pessoa")
     s.add_argument("--prefix", default="dev", help="prefixo da branch (dev, tick, …)")
+    s.add_argument("paths", nargs="*", help="só estes caminhos (padrão: tudo)")
     s.set_defaults(func=cmd_ship)
     return p
 
