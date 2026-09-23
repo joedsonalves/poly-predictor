@@ -11,12 +11,21 @@ ROOT = Path(__file__).resolve().parent.parent
 class Section(dict):
     """Dicionário com acesso por atributo, para eu escrever cfg.risk.kelly_fraction."""
 
+    @staticmethod
+    def _wrap(value):
+        return Section(value) if isinstance(value, dict) and not isinstance(value, Section) else value
+
+    def __getitem__(self, key):
+        return self._wrap(super().__getitem__(key))
+
+    def get(self, key, default=None):
+        return self._wrap(super().get(key, default))
+
     def __getattr__(self, key):
         try:
-            value = self[key]
+            return self[key]
         except KeyError as exc:
             raise AttributeError(key) from exc
-        return Section(value) if isinstance(value, dict) else value
 
 
 @lru_cache(maxsize=1)

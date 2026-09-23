@@ -108,6 +108,7 @@ class PaperBroker:
         prob: float | None,
         strategy: str,
         usd_amount: float | None = None,
+        shares: float | None = None,
         auto: bool = False,
         max_price: float | None = None,
         min_edge: float = 0.0,
@@ -115,10 +116,13 @@ class PaperBroker:
         book: Book | None = None,
         marks: dict[str, float] | None = None,
         extra: dict | None = None,
+        ignore_limits: bool = False,
     ) -> OrderResult:
         r = config.load().risk
         if market.closed or not market.accepting_orders:
             return OrderResult(False, "mercado fechado ou sem aceitar ordens")
+        if shares is not None:
+            return self._buy_shares(market, outcome, shares, strategy=strategy, thesis=thesis, book=book, extra=extra, ignore_limits=ignore_limits)
         token = market.token_for(outcome)
         book = book or clob.book(token)
         if not book.asks:
@@ -184,6 +188,32 @@ class PaperBroker:
             else f"COMPREI {fill.shares:g} {event['outcome']} de '{market.label}' a {cents(fill.avg_price)} ({usd(fill.cash)})"
         )
         return OrderResult(True, msg, fill, event)
+
+    def _buy_shares(self, market: Market, outcome: str, shares: float, *, strategy: str, thesis: str, book: Book | None, extra: dict | None, ignore_limits: bool) -> OrderResult:
+        """Compra de quantidade exata (pernas de arbitragem): limite de slippage e caixa, sem Kelly."""
+        r = config.load().risk
+        token = market.token_for(outcome)
+        book = book or clob.book(token)
+        if not book.asks:
+            return OrderResult(False, "book sem ofertas de venda")
+        fill = simulate_buy(book.asks, shares=shares, limit=book.best_ask + r.max_slippage, rate=market.fee_rate, exponent=market.fee_exponent)
+        if fill is None or fill.shares < shares - 1e-6:
+            return OrderResult(False, f"book não tem {shares:g} shares dentro do slippage")
+        state = self.ledger.state()
+        room = state.cash if ignore_limits else min(state.cash, risk.room(risk.exposure(state), market.id, market.event_id))
+        if fill.cash > room + 1e-6:
+            return OrderResult(False, f"custo {usd(fill.cash)} acima do espaço disponível {usd(room)}")
+        event = self.ledger.append(
+            {
+                "type": "fill", "side": "BUY", "token_id": token, "market_id": market.id,
+                "condition_id": market.condition_id, "slug": market.slug, "question": market.label,
+                "outcome": market.outcomes[market.outcome_index(outcome)], "event_id": market.event_id,
+                "end_date": iso(market.end_date) if market.end_date else None, "strategy": strategy,
+                "shares": fill.shares, "price": round(fill.avg_price, 5), "fee": fill.fee, "usd": round(fill.cash, 4),
+                "best_bid": book.best_bid, "best_ask": book.best_ask, "thesis": thesis, **(extra or {}),
+            }
+        )
+        return OrderResult(True, f"COMPREI {fill.shares:g} {event['outcome']} de '{market.label}' a {cents(fill.avg_price)} ({usd(fill.cash)})", fill, event)
 
     def sell(
         self,

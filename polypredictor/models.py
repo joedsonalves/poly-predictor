@@ -51,6 +51,7 @@ class Market:
     uma_status: str = ""
     description: str = ""
     resolution_source: str = ""
+    sports_type: str = ""
 
     @classmethod
     def from_gamma(cls, m: dict) -> "Market":
@@ -100,6 +101,8 @@ class Market:
             uma_status=m.get("umaResolutionStatus") or "",
             description=(m.get("description") or "").strip(),
             resolution_source=m.get("resolutionSource") or "",
+            # Jogos às vezes vêm com zero_fees; eu marco esporte pelos campos próprios de jogo.
+            sports_type=m.get("sportsMarketType") or ("game" if m.get("gameStartTime") or m.get("gameId") else ""),
         )
 
     def outcome_index(self, outcome: str) -> int:
@@ -124,6 +127,19 @@ class Market:
         if self.event_slug and self.event_slug != self.slug:
             return f"https://polymarket.com/event/{self.event_slug}/{self.slug}"
         return f"https://polymarket.com/event/{self.event_slug or self.slug}"
+
+    @property
+    def category(self) -> str:
+        """Categoria pelo tipo de taxa (politics_fees → politics); sem taxa vira 'other'."""
+        if self.sports_type:
+            return "sports"
+        t = (self.fee_type or "").split("_")[0]
+        return t if t and t not in ("none", "zero", "general") else "other"
+
+    @property
+    def is_updown(self) -> bool:
+        s = f"{self.slug} {self.question}".lower()
+        return "updown" in s or "up-or-down" in s or "up or down" in s
 
     @property
     def label(self) -> str:

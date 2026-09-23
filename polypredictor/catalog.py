@@ -27,7 +27,7 @@ FIELDS = [
     "neg_risk_other", "neg_risk_augmented", "end_date", "start_date", "created_at", "active", "closed",
     "accepting_orders", "archived", "restricted", "tick_size", "min_size", "fee_rate", "fee_exponent",
     "fee_type", "liquidity", "volume", "volume24h", "best_bid", "best_ask", "last_price", "change_1h",
-    "change_24h", "change_1w", "uma_status", "description", "resolution_source",
+    "change_24h", "change_1w", "uma_status", "description", "resolution_source", "sports_type",
 ]
 JSON_FIELDS = {"outcomes", "token_ids", "outcome_prices"}
 DATE_FIELDS = {"end_date", "start_date", "created_at"}
@@ -98,6 +98,12 @@ class Catalog:
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.executescript(SCHEMA)
+        # Migração simples: colunas novas entram sem precisar apagar o catálogo.
+        have = {r[1] for r in self.db.execute("PRAGMA table_info(markets)")}
+        for col in FIELDS + ["seen_at", "price_at"]:
+            if col not in have:
+                self.db.execute(f"ALTER TABLE markets ADD COLUMN {col}")
+        self.db.commit()
 
     # ---------- meta ----------
     def meta_get(self, key: str, default=None):
