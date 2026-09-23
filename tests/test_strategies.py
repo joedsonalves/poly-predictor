@@ -113,3 +113,28 @@ def test_best_side_and_blend():
     assert side[0] == "No" and side[1] == pytest.approx(0.60) and side[3] == pytest.approx(0.20)
     assert blend(0.9, m, 0.5) == pytest.approx(0.5 * 0.9 + 0.5 * 0.41)
     assert blend(0.9, mk(best_bid=None, best_ask=0.5), 0.5) == 0.9
+
+
+# ---------- clima v2 ----------
+def test_combine_weights_by_error_and_reports_spread():
+    from polypredictor.strategies.weather import combine
+
+    center, err, spread = combine({"a": (66.0, 1.0), "b": (64.0, 2.0)}, sd_floor=0.5)
+    # Peso 1/1² contra 1/2²: o centro fica a 4/5 do caminho para "a".
+    assert center == pytest.approx((66.0 * 1 + 64.0 * 0.25) / 1.25)
+    assert 0 < spread < 1.0
+    assert err == pytest.approx(0.85 * ((1 * 1 + 0.25 * 4) / 1.25) ** 0.5)
+    # O piso impede uma fonte com erro minúsculo de dominar tudo.
+    c2, _, _ = combine({"a": (66.0, 0.01), "b": (64.0, 0.8)}, sd_floor=0.8)
+    assert c2 == pytest.approx(65.0)
+
+
+def test_nws_duration_and_interpolation():
+    from polypredictor.apis.external import iso_hours
+    from polypredictor.strategies.weather import _at
+
+    assert iso_hours("PT1H") == 1 and iso_hours("PT13H") == 13 and iso_hours("P1DT6H") == 30 and iso_hours("P7D") == 168
+    t0 = dt.datetime(2026, 9, 24, 12, tzinfo=UTC)
+    series = [(t0, 60.0), (t0 + dt.timedelta(hours=1), 62.0)]
+    assert _at(series, t0 + dt.timedelta(minutes=30)) == pytest.approx(61.0)
+    assert _at(series, t0 + dt.timedelta(hours=3)) is None

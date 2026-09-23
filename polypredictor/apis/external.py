@@ -1,7 +1,9 @@
-"""Fontes externas: Binance (preço e candles), Deribit (volatilidade implícita), Open-Meteo (ensemble)
-e aviationweather.gov (estações e METAR)."""
+"""Fontes externas: Binance (preço e candles), Deribit (volatilidade implícita), Open-Meteo (modelos e
+ensemble), api.weather.gov (previsão oficial da NWS) e aviationweather.gov (estações e METAR)."""
 from __future__ import annotations
 
+import datetime as dt
+import re
 import time
 
 from polypredictor import http
@@ -80,6 +82,34 @@ def deterministic(lat: float, lon: float, unit: str, days: int, past_days: int =
             "forecast_days": days,
         },
     )
+
+
+def iso_hours(duration: str) -> int:
+    """Duração ISO 8601 da NWS (PT1H, PT13H, P1DT6H, P7D) em horas."""
+    m = re.fullmatch(r"P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?", duration or "")
+    if not m:
+        return 1
+    return max(1, int(m[1] or 0) * 24 + int(m[2] or 0))
+
+
+def nws_grid_url(lat: float, lon: float) -> str | None:
+    """URL da grade de previsão da NWS para o ponto (só existe nos EUA)."""
+    res = http.get(f"https://api.weather.gov/points/{lat:.4f},{lon:.4f}") or {}
+    return (res.get("properties") or {}).get("forecastGridData")
+
+
+def nws_hourly(grid_url: str) -> list[tuple[str, float]]:
+    """Temperatura horária da previsão oficial da NWS (°C), expandindo os períodos de várias horas."""
+    props = (http.get(grid_url) or {}).get("properties") or {}
+    out: list[tuple[str, float]] = []
+    for v in (props.get("temperature") or {}).get("values") or []:
+        if v.get("value") is None or "/" not in (v.get("validTime") or ""):
+            continue
+        start, dur = v["validTime"].split("/", 1)
+        t0 = dt.datetime.fromisoformat(start)
+        for h in range(iso_hours(dur)):
+            out.append(((t0 + dt.timedelta(hours=h)).isoformat(), float(v["value"])))
+    return out
 
 
 def ensemble(lat: float, lon: float, unit: str, days: int) -> dict:

@@ -1,7 +1,7 @@
 ---
 tags: [estrategia, quantitativa, avaliacao]
 estrategia: weather
-status: em avaliação (sem execução automática)
+status: em avaliação (v2 no laboratório, sem execução automática)
 ---
 # Clima (temperatura)
 
@@ -11,26 +11,26 @@ Voltar: [[00 - Home]]
 Mercados de máxima/mínima diária por cidade resolvem pela estação METAR do aeroporto. Combinando previsão
 numérica, erro histórico da estação e o que já foi observado no dia, dá para estimar a distribuição do extremo.
 
-## Como funciona hoje
-- Centro: média horária de 5 modelos (Open-Meteo) + viés da estação medido nos últimos ~10 dias.
-- Incerteza: 122 membros de ensemble recentrados, com kernel normal que cresce com a antecedência.
+## Como funciona (v2, 23/09/2026)
+- Fontes: cada modelo da Open-Meteo (ECMWF, GFS, ICON, UKMO; o `best_match` só entra se não for cópia de outro)
+  e, nos EUA, a previsão horária oficial da NWS.
+- Correção por fonte: viés de cada modelo nesta estação (máxima/mínima do METAR − prevista, mediana de ~14 dias).
+- Ajuste intradiário: o erro que o modelo comete agora no METAR persiste e decai nas horas seguintes (`nowcast_tau_h`).
+- Combinação ponderada pelo inverso da variância do erro; a incerteza junta erro histórico, antecedência e a
+  divergência entre as fontes; só encolhe nas últimas ~4 h antes do pico.
 - Observação: o extremo já registrado hoje limita a máxima por baixo e a mínima por cima.
 
-## Por que está sem execução automática
-Em 23/09/2026 o modelo ficou sistematicamente mais frio que o mercado:
-- NYC 24/09: modelo 64,4°F; NWS 67°F; mercado centrado em 66–67°F.
-- Munique 23/09: modelo 17,4°C; mercado ~18,4°C.
-- Chicago 23/09: modelo 63,3°F; mercado ~66°F.
+## Por que ainda está sem execução automática
+A v1 ficou sistematicamente fria em 23/09 (NYC: modelo 64,4°F; NWS 67°F; mercado 66–67°F). Causa: média das
+séries antes do viés (achata o pico) e o `best_match` duplicando o GFS. A v2 baixou o viés médio contra o mercado
+para −1,7 pp por faixa, mas quem decide se ela tem edge é o laboratório.
 
-Causa: eu tirava a média das séries horárias **antes** de corrigir o viés (a média achata o pico, e o
-`best_match` duplicava o GFS). Corrigindo o viés **por modelo**, o centro vai para ~66,5°F em NYC e ~18,0°C em
-Munique, bem mais perto do mercado. O mercado de clima segue de perto a previsão oficial (NWS nos EUA).
-
-## Próximos passos (clima v2)
-- Viés e erro por modelo e por estação; descartar séries duplicadas.
-- Previsão da NWS como "modelo" nos EUA (grade horária da api.weather.gov).
-- Ajuste intradiário: o erro observado agora persiste nas próximas horas.
-- Laboratório de edge: medir Brier modelo × mercado em centenas de mercados por dia antes de religar.
+## O que o laboratório mede
+- `weather`: a combinação v2 (é a que gera sinais).
+- `weather:nws` e `weather:modelos` (só EUA): as duas metades separadas, para descobrir quanto peso a NWS merece.
+  O mercado de clima americano segue a NWS de perto; se `weather:nws` tiver Brier melhor que a combinação, subo o
+  peso dela (`nws_sd_f` menor).
+- Religo a execução automática quando a habilidade for > 0 e o ROI simulado > 0 com ≥ 300 previsões resolvidas.
 
 ## Resultados
 _(atualizado na revisão diária)_
