@@ -5,7 +5,7 @@ mode = "paper"                  # paper | live (live ainda não existe)
 timezone = "America/Sao_Paulo"
 
 [schedule]
-tick_minutes = 10               # intervalo entre ticks; o Agendador do Windows acorda a cada minuto e respeita este valor
+tick_minutes = 300              # intervalo entre ticks; o Agendador do Windows acorda a cada minuto e respeita este valor
 git_sync = true                 # no clone do robô, puxo a main antes de cada tick
 ship = true                     # no clone do robô, cada tick com mudança vira commit + PR + merge
 
