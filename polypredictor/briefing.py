@@ -125,7 +125,8 @@ def write_outputs(rep: TickReport) -> str:
     last += ["", "## Topo da fila de pesquisa"]
     last += [f"- [{x.strategy}] {x.market.label[:100]} — {x.reason}" for x in top] or ["- Vazia."]
     brain.write_panel("Último tick", "\n".join(last))
-    if rep.eventful:
+    # Só o clone do robô escreve no diário: no dev as ordens vão para o ledger de rascunho e não aconteceram.
+    if rep.eventful and paths.is_runtime:
         brain.append_journal(
             f"tick {rep.tick} (motor)",
             [f"Liquidei: {x}" for x in rep.settlements] + [f"Saí: {x}" for x in rep.exits]
