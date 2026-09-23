@@ -7,9 +7,9 @@ condition_id: 0x571dcd0d76cbcdcea8dae44cca747adaad79b7d9f1238d4bc7e4ade37b27aa40
 link: https://polymarket.com/event/highest-temperature-in-denver-on-september-25-2026/highest-temperature-in-denver-on-september-25-2026-72-73f
 fim: 2026-09-25T12:00:00Z
 criado: 2026-09-23T13:02:27Z
-atualizado: 2026-09-23T13:15:00Z
-preco_na_analise: 0.82
-prob_estimada: 0.15
+atualizado: 2026-09-23T14:01:00Z
+preco_na_analise: 0.61
+prob_estimada: 0.13
 decisao: monitorar
 revisar_apos: 2026-09-24T18:00:00Z
 tags: [mercado, sports]
@@ -44,3 +44,4 @@ tags: [mercado, sports]
 ## Histórico
 - 23/09 10:02: nota criada com o preço em 40.0¢
 - 23/09 10:15: revisei a posição que pediu atenção (No caiu de 82¢ para 60¢ bid). Previsão NWS aponta 76-77°F, bem acima da faixa 72-73°F — mantive a posição, não vendi.
+- 23/09 11:01 (tick 42): posição pediu atenção de novo (No agora 61¢ bid/82¢ ask, book ainda muito fino — venda de só $1.63 em ±2¢). Reconferi no NWS (ponto próximo a Buckley SFB): máxima prevista 82°F para sexta 25/09, ainda bem acima da faixa 72-73°F. Tese seguiu intacta — mantive a posição, não vendi.

@@ -7,11 +7,11 @@ condition_id: 0x2722cbf37ae1cbecf6a21fd26e08b334178fe170c381ad57df95058a5ae0cb51
 link: https://polymarket.com/event/morocco-legislative-elections-party-winner-20260728174826232/will-pam-win-the-next-moroccan-legislative-elections-20260728174826234
 fim: 2026-09-23T05:00:00Z
 criado: 2026-09-23T07:30:02Z
-atualizado: 2026-09-23T07:32:00Z
-preco_na_analise: 0.92
-prob_estimada: 0.92
+atualizado: 2026-09-23T14:05:00Z
+preco_na_analise: 0.93
+prob_estimada: 0.93
 decisao: passar
-revisar_apos: 2026-09-23T20:00:00Z
+revisar_apos: 2026-09-24T10:00:00Z
 tags: [mercado, politics]
 ---
 
@@ -41,3 +41,4 @@ tags: [mercado, politics]
 
 ## Histórico
 - 23/09 04:30: nota criada com o preço em 92.0¢
+- 23/09 11:05 (tick 42): reconferi — apuração oficial ainda não saiu, calendário eleitoral marroquino prevê resultados provisórios só a partir de 24/09. Continuei sem fonte oficial para validar o preço de 93¢. Mantive passar; vou reconferir amanhã de manhã quando a apuração provisória já deve ter saído.
