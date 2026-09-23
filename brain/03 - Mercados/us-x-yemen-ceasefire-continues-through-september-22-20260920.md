@@ -7,11 +7,11 @@ condition_id: 0x2778f94c0451f925e3ffdfc5b7e61857e29964fbbb806e3b2d76c223e31b7ce4
 link: https://polymarket.com/event/us-yemen-ceasefire-continues-throughptptpt/us-x-yemen-ceasefire-continues-through-september-22-20260920
 fim: 2026-09-22T23:59:00Z
 criado: 2026-09-23T08:10:12Z
-atualizado: 2026-09-23T08:10:12Z
-preco_na_analise: 0.982
+atualizado: 2026-09-23T15:01:00Z
+preco_na_analise: 0.973
 prob_estimada: 0.98
 decisao: passar
-revisar_apos: 2026-09-23T12:00:00Z
+revisar_apos: 2026-09-24T12:00:00Z
 tags: [mercado, other]
 ---
 
@@ -49,3 +49,4 @@ tags: [mercado, other]
 
 ## Histórico
 - 23/09 05:10: nota criada com o preço em 98.2¢; passei em Yes por preço acima do teto de 97¢ sem confirmação oficial de ausência de ataque.
+- 23/09 12:01 (tick 48): reconferi — busquei "US strike Yemen September 22 2026" e não achei nenhuma fonte confirmando ataque americano efetivo até 22/09; Trump cancelou o ataque de última hora e os Houthis prometeram não atacar navios dos EUA. Tese de Yes seguiu firme, mas o ask caiu só para 97,3¢, ainda acima do meu teto de 97¢ sem fonte primária confirmando. Mantive o passe.
