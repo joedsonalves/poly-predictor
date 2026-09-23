@@ -181,7 +181,10 @@ def launch(heartbeat: bool, force: bool, child_args: list[str]) -> int:
         from polypredictor import gitops
 
         try:
+            before = gitops.run("git", "rev-parse", "HEAD", check=False)
             gitops.sync_main()
+            if gitops.run("git", "rev-parse", "HEAD", check=False) != before:
+                restart_dashboard()
         except Exception as exc:  # sem rede ou conflito: rodo com o código local mesmo
             log.warning("git sync falhou: %s", exc)
             save_state(last_git_error=f"{fmt_local(utcnow())}: {exc}")
@@ -189,6 +192,20 @@ def launch(heartbeat: bool, force: bool, child_args: list[str]) -> int:
     # No terminal o filho herda o console (eu vejo o progresso); no agendador (pythonw) não abre janela.
     flags = NO_WINDOW if sys.stdout is None else 0
     return subprocess.run(cmd, cwd=paths.root, creationflags=flags).returncode
+
+
+def restart_dashboard() -> None:
+    """Chegou código novo: o dashboard (processo longo) precisa subir de novo para usar a versão nova."""
+    from polypredictor import scheduler
+
+    try:
+        info = scheduler.info(scheduler.DASH_TASK)
+        here = info and os.path.normcase(os.path.abspath(info.get("Dir") or "")) == os.path.normcase(str(paths.root))
+        if here and info.get("State") == "Running":
+            scheduler.restart(scheduler.DASH_TASK)
+            log.info("dashboard reiniciado com o código novo")
+    except Exception as exc:
+        log.warning("não consegui reiniciar o dashboard: %s", exc)
 
 
 # ---------------------------------------------------------------- agente
