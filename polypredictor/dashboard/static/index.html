@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="pp-token" content="{{TOKEN}}">
+  <title>Poly-Predictor</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f7cff'/%3E%3Cpath d='M9 22V10h7.5a4.5 4.5 0 010 9H13' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">P</span>
+      <div>
+        <div class="brand-name">Poly-Predictor</div>
+        <div class="brand-sub"><span class="badge" id="mode-badge">PAPER</span> <span id="clone-label" class="muted"></span></div>
+      </div>
+    </div>
+    <div class="status-wrap">
+      <div id="status-pill" class="pill">carregando…</div>
+      <div id="status-sub" class="muted small"></div>
+    </div>
+    <div class="actions">
+      <button id="btn-pause" class="btn">Pausar</button>
+      <div class="split">
+        <button id="btn-tick" class="btn primary">Rodar tick agora</button>
+        <select id="tick-agent" class="btn select" title="Chamar o agente Claude neste tick?">
+          <option value="auto">agente: pela regra</option>
+          <option value="on">com agente</option>
+          <option value="off">sem agente</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="overview" class="active">Visão geral</button>
+    <button data-tab="positions">Posições</button>
+    <button data-tab="strategies">Estratégias</button>
+    <button data-tab="agent">Agente</button>
+    <button data-tab="briefing">Briefing</button>
+    <button data-tab="brain">Cérebro</button>
+    <button data-tab="config">Configuração</button>
+    <button data-tab="logs">Logs</button>
+  </nav>
+
+  <main>
+    <section class="tab active" id="tab-overview">
+      <div class="kpis" id="kpis"></div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Patrimônio</h2>
+          <div class="muted small" id="chart-note"></div>
+        </div>
+        <div id="equity-chart" class="chart"></div>
+      </div>
+      <div class="grid3">
+        <div class="card" id="card-tick"></div>
+        <div class="card" id="card-agent"></div>
+        <div class="card" id="card-scheduler"></div>
+      </div>
+      <div class="card hidden" id="card-alerts"></div>
+    </section>
+
+    <section class="tab" id="tab-positions">
+      <div class="card"><div class="card-head"><h2>Posições abertas</h2><span class="muted small" id="pos-count"></span></div><div id="pos-open" class="table-wrap"></div></div>
+      <div class="card"><div class="card-head"><h2>Operações encerradas</h2></div><div id="pos-closed" class="table-wrap"></div></div>
+    </section>
+
+    <section class="tab" id="tab-strategies">
+      <div class="card">
+        <div class="card-head"><h2>Estratégias</h2><span class="muted small">Os interruptores mudam o config.toml e viram PR na hora.</span></div>
+        <div id="strat-table" class="table-wrap"></div>
+        <p class="muted small" id="strat-criteria"></p>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-agent">
+      <div class="grid2">
+        <div class="card" id="agent-settings"></div>
+        <div class="card" id="agent-last"></div>
+      </div>
+      <div class="card"><div class="card-head"><h2>Execuções recentes</h2></div><div id="agent-history" class="table-wrap"></div></div>
+    </section>
+
+    <section class="tab" id="tab-briefing">
+      <div class="card"><div class="card-head"><h2>Briefing do último tick</h2><span class="muted small" id="briefing-at"></span></div><div id="briefing" class="md"></div></div>
+    </section>
+
+    <section class="tab" id="tab-brain">
+      <div class="brain">
+        <aside class="card brain-list">
+          <div class="card-head"><h2>Cérebro</h2><a id="obsidian-link" class="btn small" href="#">Abrir no Obsidian</a></div>
+          <input id="brain-filter" class="input" placeholder="filtrar notas…">
+          <div id="brain-notes"></div>
+        </aside>
+        <div class="card brain-view">
+          <div class="card-head"><h2 id="note-title">Diário de hoje</h2><span class="muted small" id="note-file"></span></div>
+          <div id="note-body" class="md"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-config">
+      <div class="config-bar" id="config-bar">
+        <span id="config-dirty">Nenhuma alteração.</span>
+        <div>
+          <button class="btn" id="config-reset">Descartar</button>
+          <button class="btn primary" id="config-save" disabled>Salvar e enviar PR</button>
+        </div>
+      </div>
+      <div id="config-sections" class="config-grid"></div>
+    </section>
+
+    <section class="tab" id="tab-logs">
+      <div class="card">
+        <div class="card-head">
+          <h2>Log do tick</h2>
+          <div class="row">
+            <input id="log-filter" class="input small" placeholder="filtrar…">
+            <label class="muted small"><input type="checkbox" id="log-auto" checked> atualizar sozinho</label>
+          </div>
+        </div>
+        <pre id="log-view" class="log"></pre>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
