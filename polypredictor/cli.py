@@ -206,6 +206,12 @@ def cmd_schedule(args) -> int:
     return 0
 
 
+def cmd_dashboard(args) -> int:
+    from polypredictor.dashboard.server import serve
+
+    return serve(port=args.port, open_browser=args.open)
+
+
 def cmd_ship(args) -> int:
     from polypredictor import gitops
 
@@ -304,6 +310,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--dashboard", action="store_true", help="a tarefa do dashboard (no logon) em vez da do tick")
     s.add_argument("--here", action="store_true", help="permite instalar o tick no clone dev")
     s.set_defaults(func=cmd_schedule)
+
+    s = sub.add_parser("dashboard", help="painel web local para acompanhar e configurar o robô")
+    s.add_argument("--port", type=int, default=8787)
+    s.add_argument("--open", action="store_true", help="abre o navegador")
+    s.set_defaults(func=cmd_dashboard)
 
     s = sub.add_parser("ship", help="branch + commit + push + PR + merge da mudança atual")
     s.add_argument("-t", "--title", required=True, help="título em primeira pessoa")

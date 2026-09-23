@@ -34,7 +34,7 @@ def pythonw() -> str:
     return str(exe)
 
 
-def _xml(description: str, arguments: str, trigger: str, time_limit: str) -> str:
+def _xml(description: str, arguments: str, trigger: str, time_limit: str, extra_settings: str = "") -> str:
     return f"""<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
@@ -68,7 +68,7 @@ def _xml(description: str, arguments: str, trigger: str, time_limit: str) -> str
     <RunOnlyIfIdle>false</RunOnlyIfIdle>
     <WakeToRun>false</WakeToRun>
     <ExecutionTimeLimit>{time_limit}</ExecutionTimeLimit>
-    <Priority>7</Priority>
+    <Priority>7</Priority>{extra_settings}
   </Settings>
   <Actions Context="Author">
     <Exec>
@@ -116,8 +116,14 @@ def install_dashboard() -> str:
       <UserId>{escape(_user())}</UserId>
       <Delay>PT30S</Delay>
     </LogonTrigger>"""
+    # Se o processo cair, o Agendador sobe de novo em 1 minuto.
+    restart = """
+    <RestartOnFailure>
+      <Interval>PT1M</Interval>
+      <Count>999</Count>
+    </RestartOnFailure>"""
     xml = _xml("Sobe o dashboard do Poly-Predictor (http://127.0.0.1:8787) no logon.", "-m polypredictor dashboard",
-               trigger, "PT0S")
+               trigger, "PT0S", restart)
     _register(DASH_TASK, xml)
     return DASH_TASK
 

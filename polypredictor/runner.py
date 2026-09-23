@@ -410,7 +410,9 @@ def _run(agent_flag: bool | None, ship_flag: bool | None) -> int:
         text = write_outputs(rep)
         entry.update(tick=rep.tick, equity=round(rep.summary.equity, 2), cash=round(rep.summary.cash, 2),
                      entries=len(rep.entries), exits=len(rep.exits), settlements=len(rep.settlements),
-                     research=len(rep.research), alerts=rep.alerts[:5], engine_seconds=rep.seconds)
+                     research=len(rep.research), alerts=rep.alerts[:5], engine_seconds=rep.seconds,
+                     strategies={r.name: {"sinais": len(r.signals), "auto": sum(1 for x in r.signals if x.auto),
+                                          "erros": len(r.errors), "segundos": r.stats.get("segundos")} for r in rep.results})
         say(f"Tick {rep.tick}: motor em {rep.seconds}s — patrimônio ${rep.summary.equity:,.2f}, "
             f"{len(rep.entries)} entradas, {len(rep.exits)} saídas, {len(rep.settlements)} liquidações, fila {len(rep.research)}")
     except Exception as exc:
