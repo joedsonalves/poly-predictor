@@ -49,3 +49,28 @@ def test_pr_title_uses_agent_headline():
     assert "COMPREI 10 No" in body and "- detalhe" in body
     title, _ = runner.tick_pr_text(rep, None)
     assert title == "Tick 7: 1 entrada(s) automática(s)"
+
+
+def test_agent_gate_cadence_and_urgency(monkeypatch):
+    from polypredictor.config import Section
+
+    cfg = Section({"agent": {"enabled": True, "every_n_ticks": 6, "active_hours": "00-24", "max_runs_per_day": 24, "skip_when_idle": True}})
+    state: dict = {}
+    monkeypatch.setattr(runner, "load_state", lambda: state)
+    rep = TickReport(tick=7, started=dt.datetime.now(UTC))
+    rep.research.append(object())
+    assert runner.agent_gate(rep, cfg, review_due=False) == (False, "roda a cada 6 ticks")
+    rep.tick = 12
+    assert runner.agent_gate(rep, cfg, review_due=False)[0]
+    # Fora da cadência: posição nova pedindo atenção fura a fila; a mesma posição já vista, não.
+    rep.tick = 13
+    rep.attention.append("Mercado X (Yes): caiu de 60¢ para 40¢ — revisar a tese [research] `mercado-x`")
+    assert runner.agent_gate(rep, cfg, review_due=False)[0]
+    state["agent_seen_attention"] = runner.attention_keys(rep)
+    assert runner.agent_gate(rep, cfg, review_due=False)[0] is False
+    assert runner.agent_gate(rep, cfg, review_due=True)[0]
+    # Teto diário.
+    today = dt.datetime.now(UTC).astimezone(runner.local_tz()).date().isoformat()
+    state["agent_runs"] = {today: 24}
+    rep.tick = 18
+    assert runner.agent_gate(rep, cfg, review_due=False)[1].startswith("teto diário")
