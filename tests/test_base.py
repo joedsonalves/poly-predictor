@@ -51,3 +51,11 @@ def test_market_from_gamma():
 
 def test_slugify():
     assert slugify("Adicionei o scanner de Cripto!") == "adicionei-o-scanner-de-cripto"
+
+
+def test_cli_parser_builds_every_command():
+    from polypredictor.cli import build_parser
+
+    p = build_parser()
+    for argv in (["tick", "--no-agent"], ["train", "--days", "3"], ["catalog", "--provider", "kalshi"], ["market", "KXBTCD-X"]):
+        assert p.parse_args(argv).func

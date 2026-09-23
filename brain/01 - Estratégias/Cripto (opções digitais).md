@@ -28,6 +28,11 @@ caudas (viés de longshot) e em mercados pouco negociados.
 - Opero até 15 min antes do vencimento (`min_hours_kalshi`); taxa 0,07·P·(1−P) arredondada para cima no centavo.
 - Foco do robô: até 60% do patrimônio, no máximo US$ 30 por mercado.
 
+## Treino com o histórico do Kalshi (23/09/2026)
+Ver [[01 - Estratégias/Treino cripto Kalshi 2026-09-23|Treino cripto Kalshi 2026-09-23]]: o modelo é calibrado contra a
+realidade, mas na última hora dos mercados horários o Kalshi acerta mais que ele e a config antiga perderia ~8%. Por
+isso só opero com 1 h ou mais até o vencimento e o teto de cripto voltou para 25%. `pp train` refaz o teste.
+
 ## Calibração
 Em 23/09/2026, contra ~280 mercados: diferença média modelo − mercado ≈ 0 e desvio médio de 1 a 1,6 pp. O modelo
 concorda com o mercado; os sinais aparecem só nas discrepâncias maiores (caudas de XRP/SOL).

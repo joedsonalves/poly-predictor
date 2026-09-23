@@ -215,6 +215,23 @@ def cmd_lab(args) -> int:
     return 0
 
 
+def cmd_train(args) -> int:
+    from polypredictor import brain, train
+
+    res = train.run(days=args.days, series=args.series or None, max_markets=args.max_markets)
+    text = train.report(res)
+    print(text)
+    brain.write_panel("Treinamento", text)
+    if args.apply:
+        from polypredictor.dashboard import configedit
+
+        changes = train.recommended_changes(res)
+        changed = configedit.apply_changes(changes) if changes else []
+        print()
+        print("Aplicado no config.toml: " + (", ".join(f"{k}: {old} → {new}" for k, old, new in changed) or "nada"))
+    return 0
+
+
 def cmd_dashboard(args) -> int:
     from polypredictor.dashboard.server import serve
 
@@ -324,6 +341,13 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("lab", help="laboratório de edge: Brier do modelo x mercado e trades simulados")
     s.add_argument("--resolve", action="store_true", help="busca antes os resultados dos mercados vencidos")
     s.set_defaults(func=cmd_lab)
+
+    s = sub.add_parser("train", help="treina o modelo de cripto com o histórico do Kalshi (calibração, mercado, edge)")
+    s.add_argument("--days", type=int, default=14)
+    s.add_argument("--series", nargs="*", help="séries do Kalshi (padrão: KXBTCD KXETHD)")
+    s.add_argument("--max-markets", type=int, default=1200, dest="max_markets", help="mercados com bid/ask histórico por série")
+    s.add_argument("--apply", action="store_true", help="grava no config.toml o que melhorou fora da amostra")
+    s.set_defaults(func=cmd_train)
 
     s = sub.add_parser("dashboard", help="painel web local para acompanhar e configurar o robô")
     s.add_argument("--port", type=int, default=8787)

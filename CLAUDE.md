@@ -55,7 +55,9 @@ pp doctor                         # checa APIs, geoblock, ambiente
 pp status                         # último/próximo tick, agente, cota, agendador
 pp tick [--agent | --no-agent] [--no-ship] [--force]   # tick completo na hora
 pp engine [--dry]                 # só a parte determinística do tick
-pp catalog [--full]               # atualiza o catálogo de mercados
+pp catalog [--full] [--provider kalshi|polymarket]   # atualiza o catálogo de mercados
+pp train [--days 14] [--apply]    # treina o modelo de cripto com o histórico do Kalshi (calibração, mercado, edge)
+pp lab [--resolve]                # laboratório de edge (previsões sombra x resultado)
 pp scan [--only …]                # mostra os sinais atuais sem executar
 pp search "<texto>"               # busca mercados
 pp market <slug>                  # regras, book, histórico
