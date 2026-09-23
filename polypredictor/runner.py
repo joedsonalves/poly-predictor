@@ -192,6 +192,16 @@ def launch(heartbeat: bool, force: bool, child_args: list[str]) -> int:
 
 
 # ---------------------------------------------------------------- agente
+def attention_keys(rep) -> list[str]:
+    """Identidade estável de cada ponto de atenção (o texto muda com o preço; o slug e o tipo não)."""
+    keys = []
+    for line in rep.attention:
+        slug = line.rsplit("`", 2)[-2] if line.count("`") >= 2 else line[:60]
+        kind = "fim" if "termina em" in line else "queda"
+        keys.append(f"{kind}:{slug}")
+    return sorted(set(keys))
+
+
 def agent_gate(rep, cfg, review_due: bool, forced: bool = False) -> tuple[bool, str]:
     a = cfg.agent
     if forced:
@@ -203,7 +213,10 @@ def agent_gate(rep, cfg, review_due: bool, forced: bool = False) -> tuple[bool, 
     if until and utcnow() < until:
         return False, f"limite de uso da assinatura até {fmt_local(until)}"
     every = int(a.get("every_n_ticks", 1))
-    if every > 1 and rep.tick % every:
+    # Fora da cadência eu só chamo o agente para o que é urgente: posição nova pedindo atenção ou revisão diária.
+    new_attention = set(attention_keys(rep)) - set(st.get("agent_seen_attention") or [])
+    urgent = bool(new_attention) or review_due
+    if every > 1 and rep.tick % every and not urgent:
         return False, f"roda a cada {every} ticks"
     if not in_active_hours(str(a.get("active_hours", "00-24"))):
         return False, f"fora da janela {a.get('active_hours')}"
@@ -420,6 +433,8 @@ def _run(agent_flag: bool | None, ship_flag: bool | None) -> int:
             say(f"Agente: {'ok' if agent_result.get('ok') else 'FALHOU'} em {agent_result.get('seconds', '?')}s"
                 + (f" — {agent_result.get('error')}" if not agent_result.get("ok") else f" — {_first_line(agent_result.get('summary', ''))}"))
             _record_agent(agent_result, review_due)
+            if agent_result.get("ok"):
+                save_state(agent_seen_attention=attention_keys(rep))
         else:
             say(f"Agente não chamado: {why}")
             entry["agent_skipped"] = why
