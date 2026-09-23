@@ -1,0 +1,88 @@
+# Parâmetros do robô. O agente pode ajustar valores aqui (sempre via PR, com justificativa); o código lê daqui.
+
+[general]
+mode = "paper"                  # paper | live (live ainda não existe)
+timezone = "America/Sao_Paulo"
+
+[paper]
+starting_bankroll = 1000.0
+
+[risk]
+kelly_fraction = 0.25           # fração do Kelly usada no dimensionamento automático
+max_position_pct = 0.05         # máximo investido por mercado (fração do patrimônio)
+max_event_pct = 0.12            # máximo investido por evento
+max_total_exposure_pct = 0.85   # máximo investido somando tudo
+max_new_positions_per_tick = 6  # teto de entradas automáticas por tick
+min_order_usd = 2.0
+max_slippage = 0.03             # desvio máximo entre preço médio e melhor preço
+
+[catalog]
+full_sweep_hours = 6            # varredura completa dos ~60 mil mercados abertos
+hot_markets = 500               # top N por volume 24h atualizados a cada tick
+new_markets_pages = 3           # páginas (x100) de mercados recém-criados a cada tick
+
+[strategies.arb]
+enabled = true
+auto_execute = true
+min_profit_pct = 0.01           # lucro líquido mínimo por conjunto, já descontadas as taxas
+max_usd = 100.0
+min_event_liquidity = 1000.0
+
+[strategies.endgame]
+enabled = true
+auto_execute = false            # depende de pesquisa do agente
+min_price = 0.88
+max_price = 0.985
+max_days = 10
+min_liquidity = 2000.0
+top_n = 12
+
+[strategies.crypto]
+enabled = true
+auto_execute = true
+min_edge = 0.05
+min_price = 0.03
+max_price = 0.97
+max_days = 45
+vol_floor = 0.25
+vol_mixture = [[0.8, 0.85], [0.2, 1.5]]   # mistura (peso, multiplicador da vol) para caudas gordas
+
+[strategies.weather]
+enabled = true
+auto_execute = true
+min_edge = 0.08
+min_price = 0.02
+max_price = 0.98
+max_days_ahead = 3
+bias_f = 0.5                    # correção (°F) do máximo horário do modelo para o máximo observado
+kernel_sd_f = [1.2, 1.8, 2.4, 3.0]        # incerteza extra por dias de antecedência (0, 1, 2, 3)
+
+[strategies.movers]
+enabled = true
+min_move_1h = 0.08
+min_move_24h = 0.15
+min_volume_24h = 5000.0
+top_n = 10
+
+[strategies.new_markets]
+enabled = true
+max_age_hours = 12
+min_liquidity = 500.0
+top_n = 8
+
+[strategies.smart_money]
+enabled = true
+leaderboard_size = 25
+lookback_hours = 12
+min_wallets = 2
+top_n = 8
+
+[agent]
+enabled = true
+model = "sonnet"
+effort = "medium"
+timeout_minutes = 8
+every_n_ticks = 1               # 1 = chama o Claude em todo tick de 10 min
+chrome = true
+max_research_per_tick = 2
+research_cooldown_hours = 6
