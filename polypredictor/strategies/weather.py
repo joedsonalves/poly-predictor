@@ -302,6 +302,8 @@ class WeatherStrategy:
         stations = sorted({st for v in events.values() if (st := parse_station(v[0][0].description))})
         self.load_obs(stations)
         skipped: dict[str, int] = defaultdict(int)
+        best_edge = None
+        max_dis = float(s.get("max_disagreement", 1.0))
         for items in events.values():
             head = items[0][0]
             parsed = parse_event(head)
@@ -331,7 +333,13 @@ class WeatherStrategy:
                 if not side:
                     continue
                 outcome, price, prob, edge = side
+                best_edge = edge if best_edge is None else max(best_edge, edge)
                 if edge < s.min_edge or not s.min_price <= price <= s.max_price:
+                    continue
+                # Discordância gigante com um mercado afiado quase sempre é erro meu (estação, fuso, modelo):
+                # não aposto, mas o laboratório continua registrando para eu descobrir.
+                if m.best_bid is not None and m.best_ask is not None and abs(p_model - (m.best_bid + m.best_ask) / 2) > max_dis:
+                    skipped["discordância grande demais"] += 1
                     continue
                 res.signals.append(
                     Signal(
@@ -349,6 +357,7 @@ class WeatherStrategy:
                     )
                 )
         res.stats["pulados"] = dict(skipped)
+        res.stats["melhor_edge"] = round(best_edge, 3) if best_edge is not None else None
         res.signals.sort(key=lambda x: -(x.edge or 0))
         return res
 
