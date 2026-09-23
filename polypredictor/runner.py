@@ -209,10 +209,19 @@ def restart_dashboard() -> None:
 
 
 # ---------------------------------------------------------------- agente
+QUANT_TAGS = ("[crypto]", "[weather]", "[arb]")
+
+
 def attention_keys(rep) -> list[str]:
-    """Identidade estável de cada ponto de atenção (o texto muda com o preço; o slug e o tipo não)."""
+    """Identidade estável de cada ponto de atenção (o texto muda com o preço; o slug e o tipo não).
+
+    Posições das estratégias quantitativas ficam de fora: quem cuida delas é o motor (saída pelo modelo). Em 23/09
+    as 25 posições de clima oscilando chamaram o agente quase todo tick e queimaram a cota.
+    """
     keys = []
     for line in rep.attention:
+        if any(tag in line for tag in QUANT_TAGS):
+            continue
         slug = line.rsplit("`", 2)[-2] if line.count("`") >= 2 else line[:60]
         kind = "fim" if "termina em" in line else "queda"
         keys.append(f"{kind}:{slug}")
@@ -232,7 +241,10 @@ def agent_gate(rep, cfg, review_due: bool, forced: bool = False) -> tuple[bool, 
     every = int(a.get("every_n_ticks", 1))
     # Fora da cadência eu só chamo o agente para o que é urgente: posição nova pedindo atenção ou revisão diária.
     new_attention = set(attention_keys(rep)) - set(st.get("agent_seen_attention") or [])
-    urgent = bool(new_attention) or review_due
+    last_run = parse_ts((st.get("last_agent") or {}).get("at"))
+    gap = float(a.get("urgent_min_gap_minutes", 60))
+    cooled = last_run is None or (utcnow() - last_run).total_seconds() >= gap * 60
+    urgent = (bool(new_attention) and cooled) or review_due
     if every > 1 and rep.tick % every and not urgent:
         return False, f"roda a cada {every} ticks"
     if not in_active_hours(str(a.get("active_hours", "00-24"))):

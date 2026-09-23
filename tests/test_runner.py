@@ -74,3 +74,22 @@ def test_agent_gate_cadence_and_urgency(monkeypatch):
     state["agent_runs"] = {today: 24}
     rep.tick = 18
     assert runner.agent_gate(rep, cfg, review_due=False)[1].startswith("teto diário")
+
+
+def test_urgency_ignores_quant_positions_and_respects_gap(monkeypatch):
+    from polypredictor.config import Section
+
+    cfg = Section({"agent": {"enabled": True, "every_n_ticks": 30, "active_hours": "00-24", "max_runs_per_day": 24,
+                             "skip_when_idle": True, "urgent_min_gap_minutes": 60}})
+    state: dict = {}
+    monkeypatch.setattr(runner, "load_state", lambda: state)
+    rep = TickReport(tick=7, started=dt.datetime.now(UTC))
+    # Posição de clima oscilando não chama o agente (o motor cuida dela).
+    rep.attention.append("Clima X (No): caiu de 60¢ para 40¢ — revisar a tese [weather] `clima-x`")
+    assert runner.agent_gate(rep, cfg, review_due=False)[0] is False
+    # Posição do agente chama, mas não se ele rodou há menos de 1 h.
+    rep.attention.append("Eleição Y (Yes): caiu de 80¢ para 60¢ — revisar a tese [endgame] `eleicao-y`")
+    state["last_agent"] = {"at": iso(dt.datetime.now(UTC) - dt.timedelta(minutes=20))}
+    assert runner.agent_gate(rep, cfg, review_due=False)[0] is False
+    state["last_agent"] = {"at": iso(dt.datetime.now(UTC) - dt.timedelta(minutes=90))}
+    assert runner.agent_gate(rep, cfg, review_due=False)[0] is True
