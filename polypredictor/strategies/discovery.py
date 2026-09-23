@@ -51,7 +51,9 @@ class EndgameStrategy:
                         score=annual * math.log10(max(m.liquidity, 10)),
                         reason=(
                             f"{outcome} a {price * 100:.1f}¢, retorno {ret:.1%} em {days:.1f}d (≈{annual:.0%} a.a.)"
-                            + (" — já passou do fim, aguardando resolução" if (h or 0) <= 0 else "")
+                            # O "fim" do mercado é só o prazo técnico de negociação: o evento pode nem ter acontecido
+                            # ainda (ex.: eleição do Marrocos em 23/09, fim técnico às 05:00 UTC do mesmo dia).
+                            + (" — passou do prazo técnico do mercado; confira se o evento já aconteceu e qual foi o resultado" if (h or 0) <= 0 else "")
                         ),
                         details={"days": round(days, 2), "ret": ret, "annual": annual, "liquidity": m.liquidity},
                     )
