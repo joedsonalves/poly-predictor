@@ -71,8 +71,11 @@ def _land_on_main() -> None:
         raise GitError("a main local divergiu do origin/main com conteúdo diferente; resolva manualmente")
 
 
-def ship(title: str, body: str = "", prefix: str = "dev") -> str | None:
-    """Faço o ciclo completo e devolvo a URL do PR (None se não havia nada para enviar)."""
+def ship(title: str, body: str = "", prefix: str = "dev", paths: list[str] | None = None) -> str | None:
+    """Faço o ciclo completo e devolvo a URL do PR (None se não havia nada para enviar).
+
+    Com `paths`, eu commito só esses caminhos e o resto continua no working tree para o próximo ship.
+    """
     title = title.strip().splitlines()[0][:100]
     body = body.strip() or title
     changes = dirty()
@@ -84,7 +87,11 @@ def ship(title: str, body: str = "", prefix: str = "dev") -> str | None:
     branch = f"{prefix}/{stamp}-{slugify(title, 40)}"
     run("git", "checkout", "-q", "-b", branch)
     if changes:
-        run("git", "add", "-A")
+        run("git", "add", "-A", "--", *(paths or ["."]))
+        if not run("git", "diff", "--cached", "--name-only"):
+            run("git", "checkout", "-q", start)
+            run("git", "branch", "-D", branch, check=False)
+            return None
         run("git", "commit", "-q", "-m", title, "-m", body)
     run("git", "push", "-q", "-u", "origin", branch, timeout=180)
     url = run("gh", "pr", "create", "--base", "main", "--head", branch, "--title", title, "--body", body, timeout=120)
