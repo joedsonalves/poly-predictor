@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import time
 from xml.sax.saxutils import escape
 
 from polypredictor.config import paths
@@ -138,6 +139,13 @@ def run_now(name: str) -> bool:
     proc = subprocess.run(["schtasks", "/Run", "/TN", name], capture_output=True, text=True, errors="replace",
                           creationflags=NO_WINDOW)
     return proc.returncode == 0
+
+
+def restart(name: str) -> bool:
+    """Derrubo e subo de novo (uso no dashboard quando chega código novo pela main)."""
+    subprocess.run(["schtasks", "/End", "/TN", name], capture_output=True, text=True, errors="replace", creationflags=NO_WINDOW)
+    time.sleep(1.5)
+    return run_now(name)
 
 
 def info(name: str = TICK_TASK) -> dict | None:
