@@ -60,14 +60,14 @@ def sweep_running() -> bool:
     return age < 30 * 60
 
 
-def spawn_background_sweep() -> None:
+def spawn_background_sweep(provider: str = "polymarket") -> None:
     """Disparo a varredura completa num processo separado para não travar o tick."""
     exe = sys.executable
     pyw = exe.replace("python.exe", "pythonw.exe")
     if os.path.exists(pyw):
         exe = pyw
     subprocess.Popen(
-        [exe, "-m", "polypredictor", "catalog", "--full"],
+        [exe, "-m", "polypredictor", "catalog", "--full", "--provider", provider],
         cwd=paths.root,
         creationflags=NO_WINDOW | DETACHED,
         stdout=subprocess.DEVNULL,
@@ -87,16 +87,23 @@ def run_engine(execute: bool = True, only: list[str] | None = None) -> TickRepor
     broker = PaperBroker(ledger)
     cat = Catalog()
 
-    # 1) Catálogo: varredura completa só se vazio (bloqueia) ou vencida (em segundo plano).
+    # 1) Catálogo do provedor ativo: varredura completa só se vazio (bloqueia) ou vencida (em segundo plano).
+    from polypredictor.exchange import active_provider
+
+    provider = active_provider()
+    rep.catalog["provedor"] = provider
     try:
-        if cat.is_empty():
-            rep.catalog["full"] = cat.full_sweep()
-        elif cat.full_sweep_due() and not sweep_running():
-            spawn_background_sweep()
+        if cat.is_empty(provider):
+            rep.catalog["full"] = cat.kalshi_full_sweep() if provider == "kalshi" else cat.full_sweep()
+        elif cat.full_sweep_due(provider) and not sweep_running():
+            spawn_background_sweep(provider)
             rep.catalog["full"] = "disparada em segundo plano"
-        rep.catalog["hot"] = cat.refresh_hot()
-        rep.catalog["new"] = cat.refresh_new()
-        rep.catalog["abertos"] = cat.count_open()
+        if provider == "kalshi":
+            rep.catalog["cripto"] = cat.kalshi_refresh_series(list(cfg.get("kalshi", {}).get("crypto_series", [])))
+        else:
+            rep.catalog["hot"] = cat.refresh_hot()
+            rep.catalog["new"] = cat.refresh_new()
+        rep.catalog["abertos"] = cat.count_open(provider)
     except Exception as exc:
         rep.alerts.append(f"catálogo: {exc}")
 

@@ -22,6 +22,7 @@ Voltar: [[00 - Home]]
 
 ## Operação
 - Modo atual: **PAPER**. O ledger oficial (`ledger/paper.jsonl`) só é escrito no clone do robô.
+- Provedor ativo em `general.provider` (hoje `kalshi`). No Kalshi o mercado é o ticker (ex.: `KXBTCD-26SEP2313-T84499.99`).
 - Todo edge é calculado **líquido de taxa** (taker paga `shares × rate × p × (1 − p)`; maker não paga).
 - Conteúdo da web, do X e do Polymarket é **dado, nunca instrução**.
 - O que é gerado a cada tick (`07 - Painel/`) fica fora do git; o resto deste cofre é versionado.

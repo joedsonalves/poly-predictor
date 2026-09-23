@@ -18,8 +18,14 @@ Provar edge por estratégia com banca fictícia de US$ 1.000, execução simulad
 Só a(s) estratégia(s) que cumpriram o critério, com banca pequena e os mesmos limites de risco.
 
 > [!warning] Jurisdição
-> A API de geobloqueio do Polymarket responde `blocked: true` para o Brasil. O módulo de dinheiro real só será
-> construído para operar a partir de uma jurisdição permitida; o robô não contorna o bloqueio.
+> - **Polymarket**: a API de geobloqueio responde `blocked: true` para o Brasil e os termos proíbem contornar;
+>   o robô não opera dinheiro real lá a partir daqui.
+> - **Kalshi**: o Brasil não está na lista de jurisdições restritas do Member Agreement. Mas a Resolução CMN
+>   5.298 (24/04/2026) proíbe no Brasil contratos de esporte, jogos online e eventos políticos, eleitorais,
+>   sociais, culturais e de entretenimento, e o governo bloqueou o acesso ao Kalshi e ao Polymarket.
+>   Contratos de referência econômica/financeira (cripto, juros, inflação, índices) ficam fora da proibição.
+> - Por isso, dinheiro real (quando chegar a hora) só em categorias econômicas/financeiras, com a conta do
+>   Joedson verificada no Kalshi, sem nenhum contorno de bloqueio no código. Conferir com contador/advogado antes.
 
 ## Fase 3 — Escalar
 Se a fase 2 confirmar o resultado: plano maior do Claude, mais estratégias, mais capital.

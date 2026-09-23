@@ -38,7 +38,7 @@ def cmd_catalog(args) -> int:
     if args.full:
         lock.write_text("varredura em andamento", encoding="utf-8")
     try:
-        stats = Catalog().sync(full=True if args.full else None)
+        stats = Catalog().sync(full=True if args.full else None, provider=args.provider)
     finally:
         if args.full:
             lock.unlink(missing_ok=True)
@@ -293,6 +293,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("catalog", help="atualiza o catálogo local de mercados")
     s.add_argument("--full", action="store_true", help="força a varredura completa (~2 min)")
+    s.add_argument("--provider", choices=["kalshi", "polymarket"], help="padrão: o provedor ativo")
     s.set_defaults(func=cmd_catalog)
 
     s = sub.add_parser("tick", help="tick completo: git → motor → agente Claude → ship")

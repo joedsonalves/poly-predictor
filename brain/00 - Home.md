@@ -3,9 +3,9 @@ tags: [home]
 ---
 # Poly-Predictor — meu cérebro
 
-Robô de predição no Polymarket. O Claude opera um tick a cada 10 minutos (configurável no dashboard): o motor
-varre os mercados e roda as estratégias quantitativas, o agente pesquisa na web e no X, decide as apostas em
-paper e registra tudo aqui.
+Robô de predição com dois provedores: **Kalshi** (onde opera desde 23/09/2026) e **Polymarket** (opção; posições
+antigas liquidam normalmente). O motor roda a cada 10 minutos (configurável no dashboard): varre os mercados e
+roda as estratégias quantitativas; o agente pesquisa na web e no X, decide as apostas em paper e registra tudo aqui.
 
 > [!important] Fase atual: **PAPER** (banca fictícia de US$ 1.000)
 > Dinheiro real só depois de uma estratégia cumprir o critério em [[Roadmap]].

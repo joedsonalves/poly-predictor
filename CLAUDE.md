@@ -25,6 +25,8 @@ Este é o meu (Joedson) robô de predição no Polymarket. O Claude é ao mesmo 
 ## Estado atual e restrições
 
 - **Modo: PAPER.** Banca fictícia inicial de US$ 1.000 (`config.toml`).
+- **Provedor ativo: Kalshi** (`general.provider`); o Polymarket segue como opção e as posições antigas dele liquidam normalmente. Estratégias no Kalshi: cripto (automática), endgame, movers e mercados novos; arbitragem negRisk, smart money e clima são só do Polymarket por enquanto.
+- **Kalshi e o Brasil:** o Brasil não está na lista de restritos do Kalshi, mas a Resolução CMN 5.298/2026 proíbe no país contratos de esporte, política, eleição, cultura e entretenimento (o governo bloqueou Kalshi e Polymarket). Dinheiro real, se um dia, só em categorias econômicas/financeiras (cripto, juros, inflação, índices) e sem contornar bloqueio no código.
 - **Plano do Claude: Pro** (cota de 5 h pequena e compartilhada com as sessões interativas). Por isso o motor roda a cada 10 min, mas o agente roda a cada 6 ticks (1 h), com teto de 24/dia; posição nova pedindo atenção ou revisão diária furam a fila. Quando a cota estoura, o runner lê o horário de volta e espera sozinho. Com plano maior: `agent.every_n_ticks = 1`.
 - **Clima sem execução automática**: em 23/09 o modelo ficou ~2,5°F mais frio que a NWS e o mercado (média das séries antes do viés + `best_match` duplicando o GFS). Só religa depois do clima v2 e de medir Brier modelo × mercado.
 - **Geobloqueio:** `https://polymarket.com/api/geoblock` retorna `blocked: true` para o Brasil. Ler dados é permitido; operar dinheiro real a partir daqui viola os termos. Nunca sugerir VPN ou qualquer contorno. O módulo de dinheiro real só será construído para operar a partir de uma jurisdição permitida.
@@ -32,7 +34,8 @@ Este é o meu (Joedson) robô de predição no Polymarket. O Claude é ao mesmo 
 
 ## Mapa do código
 
-- `polypredictor/apis/` — clientes Gamma (catálogo), CLOB (book/preços), Data API (carteiras, leaderboard) e fontes externas (Binance, Deribit, Open-Meteo, aviationweather).
+- `polypredictor/apis/` — clientes Gamma (catálogo), CLOB (book/preços), Data API (carteiras, leaderboard), Kalshi (catálogo, book, histórico, liquidação) e fontes externas (Binance, Coinbase, Deribit, Open-Meteo, NWS, aviationweather).
+- `polypredictor/exchange.py` — ponte entre os provedores: livro, preços, mercado por referência e liquidação (tokens do Kalshi: `K:<ticker>:yes|no`).
 - `polypredictor/catalog.py` — catálogo SQLite em `data/`: varredura completa periódica (em segundo plano) + atualização leve a cada tick.
 - `polypredictor/strategies/` — cada estratégia gera sinais com probabilidade do modelo; as quantitativas podem executar sozinhas em paper.
 - `polypredictor/paper/` — simulação de execução contra o book real, ledger, liquidação.

@@ -1,6 +1,8 @@
 """Cripto: precifico cada mercado de preço (acima de X, faixa, vai tocar X) como opção digital/barreira.
 
-- Preço à vista: Binance (a mesma fonte das regras de resolução).
+- Polymarket: interpreto o texto do mercado; preço à vista da Binance (a fonte das regras).
+- Kalshi: o strike vem estruturado (strike_type, floor/cap); resolve pela média de 60 s do índice CF Benchmarks
+  (BRTI etc.) no fechamento, então uso o preço à vista da Coinbase em dólar, com a Binance de reserva.
 - Volatilidade: DVOL da Deribit para BTC/ETH; para SOL/XRP, volatilidade realizada de 14 dias x 1,15.
 - Nos mercados de "tocar" eu olho a máxima/mínima desde o início da janela: se já tocou, a prob é 1.
 - Ignoro os "Up or Down" de 5 min a 4 h (território de robôs de alta frequência, com taxa alta).
@@ -20,7 +22,13 @@ from polypredictor.strategies.base import Context, Result, Signal, best_side, bl
 from polypredictor.util import ET
 
 ASSETS = {"bitcoin": "BTC", "ethereum": "ETH", "solana": "SOL", "xrp": "XRP"}
-SYMBOLS = {"BTC": "BTCUSDT", "ETH": "ETHUSDT", "SOL": "SOLUSDT", "XRP": "XRPUSDT"}
+SYMBOLS = {"BTC": "BTCUSDT", "ETH": "ETHUSDT", "SOL": "SOLUSDT", "XRP": "XRPUSDT", "DOGE": "DOGEUSDT"}
+COINBASE = {"BTC": "BTC-USD", "ETH": "ETH-USD", "SOL": "SOL-USD", "XRP": "XRP-USD", "DOGE": "DOGE-USD"}
+# Séries do Kalshi que o modelo sabe precificar (acima/abaixo e faixa no fechamento).
+KALSHI_ASSETS = {
+    "KXBTCD": "BTC", "KXBTC": "BTC", "KXETHD": "ETH", "KXETH": "ETH", "KXSOLD": "SOL", "KXSOLE": "SOL",
+    "KXXRPD": "XRP", "KXXRP": "XRP", "KXDOGED": "DOGE", "KXDOGE": "DOGE",
+}
 MONTHS = {name.lower(): i for i, name in enumerate(calendar.month_name) if name}
 MONTH_RE = "(" + "|".join(name for name in calendar.month_name if name) + ")"
 YEAR = 365.25 * 24 * 3600
@@ -64,7 +72,23 @@ def parse_window(m: Market) -> dt.datetime | None:
     return start
 
 
+def parse_kalshi(m: Market) -> CryptoSpec | None:
+    asset = KALSHI_ASSETS.get(m.series_slug)
+    st = (m.strike_type or "").lower()
+    if not asset:
+        return None
+    if st in ("greater", "greater_or_equal") and m.floor_strike is not None:
+        return CryptoSpec(asset, "above", m.floor_strike)
+    if st in ("less", "less_or_equal") and m.cap_strike is not None:
+        return CryptoSpec(asset, "below", m.cap_strike)
+    if st == "between" and m.floor_strike is not None and m.cap_strike is not None:
+        return CryptoSpec(asset, "range", m.floor_strike, m.cap_strike)
+    return None
+
+
 def parse_crypto(m: Market) -> CryptoSpec | None:
+    if m.provider == "kalshi":
+        return parse_kalshi(m)
     if m.is_updown:
         return None
     text = f"{m.event_title} {m.question}".lower()
@@ -105,16 +129,24 @@ def model_prob(spec: CryptoSpec, S: float, T: float, sigma: float, mix, hi: floa
 
 class CryptoStrategy:
     name = "crypto"
+    providers = ("polymarket", "kalshi")
 
     def __init__(self):
         self._spot: dict[str, float] = {}
         self._vol: dict[str, float] = {}
         self._extremes: dict[tuple[str, int], tuple[float, float]] = {}
 
-    def spot(self, asset: str) -> float:
-        if asset not in self._spot:
-            self._spot[asset] = external.binance_price(SYMBOLS[asset])
-        return self._spot[asset]
+    def spot(self, asset: str, provider: str = "polymarket") -> float:
+        key = f"{provider}:{asset}"
+        if key not in self._spot:
+            price = None
+            if provider == "kalshi" and asset in COINBASE:
+                try:
+                    price = external.coinbase_price(COINBASE[asset])
+                except Exception:  # Coinbase fora: a Binance em USDT fica a centésimos de % do índice
+                    price = None
+            self._spot[key] = price or external.binance_price(SYMBOLS[asset])
+        return self._spot[key]
 
     def vol(self, asset: str, floor: float) -> float:
         if asset not in self._vol:
@@ -142,7 +174,7 @@ class CryptoStrategy:
             long_window = (now - start).days > 40
             kl = external.binance_klines(SYMBOLS[asset], "1d" if long_window else "1h", start_ms=start_ms)
             highs = [float(k[2]) for k in kl] or [self.spot(asset)]
-            lows = [float(k[3]) for k in kl] or [self.spot(asset)]
+            lows = [float(k[3]) for k in kl] or [self.spot(asset)]  # (só o Polymarket tem mercados de "tocar")
             self._extremes[key] = (max(highs), min(lows))
         return self._extremes[key]
 
@@ -151,7 +183,11 @@ class CryptoStrategy:
         res = Result(self.name)
         mix = [tuple(x) for x in s.vol_mixture]
         horizon = ctx.now + dt.timedelta(days=s.max_days)
-        min_hours = float(s.get("min_hours", 1.0))
+        from polypredictor.exchange import active_provider
+
+        provider = active_provider()
+        # No Kalshi os vencimentos são de hora em hora; opero até 15 min antes (config: min_hours_kalshi).
+        min_hours = float(s.get("min_hours_kalshi", 0.25) if provider == "kalshi" else s.get("min_hours", 1.0))
         markets = [
             m for m in ctx.catalog.open_markets("fee_type LIKE 'crypto%' AND accepting_orders=1")
             if m.end_date and ctx.now + dt.timedelta(hours=min_hours) < m.end_date <= horizon
@@ -161,11 +197,12 @@ class CryptoStrategy:
         res.stats["mercados"] = len(parsed)
         if not parsed:
             return res
-        ctx.catalog.refresh_prices([m for m, _ in parsed])
+        # No Kalshi o motor acabou de puxar as séries de cripto com preço fresco; no Polymarket eu atualizo aqui.
+        ctx.catalog.refresh_prices([m for m, _ in parsed if m.provider != "kalshi"])
         best_edge = None
         for m, spec in parsed:
             try:
-                S = self.spot(spec.asset)
+                S = self.spot(spec.asset, m.provider)
                 sigma = self.vol(spec.asset, s.vol_floor)
                 T = (m.end_date - ctx.now).total_seconds() / YEAR
                 hi = lo = None

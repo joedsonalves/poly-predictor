@@ -1,4 +1,4 @@
-"""Modelo normalizado de mercado, construído a partir do JSON cru da Gamma."""
+"""Modelo normalizado de mercado, construído a partir do JSON cru da Gamma (Polymarket) ou do Kalshi."""
 from __future__ import annotations
 
 import datetime as dt
@@ -6,6 +6,15 @@ from dataclasses import asdict, dataclass, field
 
 from polypredictor.fees import fee_params
 from polypredictor.util import jloads, parse_ts, to_float
+
+
+# Categoria das séries do Kalshi → os nomes que as estratégias já usam.
+KALSHI_CATEGORIES = {
+    "Crypto": "crypto", "Climate and Weather": "weather", "Sports": "sports", "Politics": "politics",
+    "Elections": "politics", "Economics": "economics", "Financials": "finance", "Companies": "finance",
+    "Entertainment": "culture", "Culture": "culture", "Social": "culture", "Mentions": "mentions",
+    "Science and Technology": "tech", "World": "geopolitics", "Health": "other", "Transportation": "other",
+}
 
 
 @dataclass
@@ -52,6 +61,68 @@ class Market:
     description: str = ""
     resolution_source: str = ""
     sports_type: str = ""
+    provider: str = "polymarket"
+    strike_type: str = ""              # Kalshi: greater | less | between | …
+    floor_strike: float | None = None
+    cap_strike: float | None = None
+
+    @classmethod
+    def from_kalshi(cls, m: dict, series_info: dict | None = None) -> "Market":
+        """Mercado do Kalshi no mesmo formato das estratégias: ids com prefixo K:, tokens SIM/NÃO sintéticos."""
+        from polypredictor.apis import kalshi
+
+        ticker = m.get("ticker") or ""
+        ev = m.get("event_ticker") or ""
+        series = ev.split("-")[0] if ev else ticker.split("-")[0]
+        info = series_info or {}
+        title = (m.get("title") or "").strip()
+        yes_sub = (m.get("yes_sub_title") or m.get("subtitle") or "").strip()
+        question = f"{title} — {yes_sub}" if yes_sub and yes_sub not in title else title
+        status = (m.get("status") or "").lower()
+        bid, ask = kalshi.num(m.get("yes_bid_dollars")), kalshi.num(m.get("yes_ask_dollars"))
+        last, prev = kalshi.num(m.get("last_price_dollars")), kalshi.num(m.get("previous_price_dollars"))
+        category = KALSHI_CATEGORIES.get(info.get("category") or "", "other")
+        mult = kalshi.num(info.get("fee_multiplier"))
+        return cls(
+            id=kalshi.PREFIX + ticker,
+            condition_id=ticker,
+            slug=ticker,
+            question=question,
+            outcomes=["Yes", "No"],
+            token_ids=[kalshi.token(ticker, "yes"), kalshi.token(ticker, "no")],
+            outcome_prices=[kalshi.num(m.get("settlement_value_dollars")) or 0.0] if status in ("settled", "finalized") else [],
+            event_id=kalshi.PREFIX + ev,
+            event_slug=ev,
+            event_title=title,
+            series_slug=series,
+            group_title=yes_sub,
+            end_date=parse_ts(m.get("close_time")),
+            start_date=parse_ts(m.get("open_time")),
+            created_at=parse_ts(m.get("created_time") or m.get("open_time")),
+            active=True,
+            closed=status in ("closed", "settled", "finalized", "determined"),
+            accepting_orders=status == "active",
+            tick_size=0.01,
+            min_size=1.0,
+            fee_rate=0.07 * (mult if mult is not None else 1.0),
+            fee_exponent=1.0,
+            fee_type=f"{category}_kalshi",
+            liquidity=kalshi.num(m.get("liquidity_dollars")) or 0.0,
+            volume=kalshi.num(m.get("volume_fp")) or 0.0,
+            volume24h=kalshi.num(m.get("volume_24h_fp")) or 0.0,
+            best_bid=bid if bid else None,
+            best_ask=ask if ask and ask < 1 else None,
+            last_price=last if last else None,
+            change_24h=(last - prev) if last and prev else None,
+            uma_status=m.get("result") or "",
+            description="\n\n".join(x for x in (m.get("rules_primary"), m.get("rules_secondary")) if x),
+            resolution_source=", ".join(s.get("url", "") for s in info.get("settlement_sources") or [] if s.get("url")),
+            sports_type="game" if category == "sports" else "",
+            provider="kalshi",
+            strike_type=m.get("strike_type") or "",
+            floor_strike=kalshi.num(m.get("floor_strike")),
+            cap_strike=kalshi.num(m.get("cap_strike")),
+        )
 
     @classmethod
     def from_gamma(cls, m: dict) -> "Market":
@@ -124,6 +195,8 @@ class Market:
 
     @property
     def url(self) -> str:
+        if self.provider == "kalshi":
+            return f"https://kalshi.com/markets/{self.series_slug.lower()}"
         if self.event_slug and self.event_slug != self.slug:
             return f"https://polymarket.com/event/{self.event_slug}/{self.slug}"
         return f"https://polymarket.com/event/{self.event_slug or self.slug}"

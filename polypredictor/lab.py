@@ -108,12 +108,20 @@ def resolve(limit: int = 400, recheck_hours: float = 2.0, db: sqlite3.Connection
            GROUP BY p.market_id ORDER BY MIN(p.end_date) LIMIT ?""",
         (iso(now - dt.timedelta(minutes=30)), iso(now - dt.timedelta(hours=recheck_hours)), limit),
     )]
+    from polypredictor import exchange
+
     resolved = 0
     for i in range(0, len(due), 50):
         chunk = due[i : i + 50]
-        found = {str(raw.get("id")): raw for raw in gamma.get_markets(ids=chunk, closed=True)}
+        k_chunk = [m for m in chunk if exchange.is_kalshi(m)]
+        p_chunk = [m for m in chunk if not exchange.is_kalshi(m)]
+        found = {str(raw.get("id")): raw for raw in gamma.get_markets(ids=p_chunk, closed=True)} if p_chunk else {}
+        k_paid = exchange.kalshi_payouts([m[2:] for m in k_chunk]) if k_chunk else {}
         for mid in chunk:
-            yes = _final_yes(found[mid]) if mid in found else None
+            if exchange.is_kalshi(mid):
+                yes = k_paid.get(mid[2:])
+            else:
+                yes = _final_yes(found[mid]) if mid in found else None
             db.execute(
                 "INSERT OR REPLACE INTO outcomes(market_id, yes, checked_at, resolved_at) VALUES(?,?,?,?)",
                 (mid, yes, iso(now), iso(now) if yes is not None else None),

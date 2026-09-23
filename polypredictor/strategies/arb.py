@@ -19,6 +19,7 @@ from polypredictor.strategies.base import Context, Result, Signal
 
 class ArbStrategy:
     name = "arb"
+    providers = ("polymarket",)
 
     def run(self, ctx: Context) -> Result:
         s = ctx.scfg("arb")

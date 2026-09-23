@@ -21,10 +21,16 @@ def all_strategies():
 
 
 def run_all(ctx: Context, only: list[str] | None = None) -> list[Result]:
+    from polypredictor.exchange import active_provider
+
     cfg = config.load().strategies
+    provider = active_provider()
     results = []
     for strat in all_strategies():
         if only and strat.name not in only:
+            continue
+        # Cada estratégia diz em quais provedores funciona (arbitragem negRisk e smart money só existem no Polymarket).
+        if provider not in getattr(strat, "providers", ("polymarket",)):
             continue
         if not cfg.get(strat.name, {}).get("enabled", True):
             continue

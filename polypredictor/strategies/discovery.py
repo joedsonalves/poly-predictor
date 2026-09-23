@@ -18,6 +18,7 @@ SKIP_CATEGORIES = {"sports", "crypto", "weather"}  # esportes ao vivo e as quant
 
 class EndgameStrategy:
     name = "endgame"
+    providers = ("polymarket", "kalshi")
 
     def run(self, ctx: Context) -> Result:
         s = ctx.scfg("endgame")
@@ -25,7 +26,7 @@ class EndgameStrategy:
         skip = set(s.get("exclude_categories", SKIP_CATEGORIES))
         lo, hi = iso(ctx.now - dt.timedelta(days=7)), iso(ctx.now + dt.timedelta(days=s.max_days))
         ms = ctx.catalog.open_markets(
-            "end_date BETWEEN ? AND ? AND accepting_orders=1 AND liquidity>=?", (lo, hi, s.min_liquidity)
+            "end_date BETWEEN ? AND ? AND accepting_orders=1 AND (liquidity>=? OR volume24h>=?)", (lo, hi, s.min_liquidity, s.min_liquidity)
         )
         ms = [m for m in ms if m.category not in skip and not m.is_updown]
         ctx.catalog.refresh_prices(ms)
@@ -65,6 +66,7 @@ class EndgameStrategy:
 
 class MoversStrategy:
     name = "movers"
+    providers = ("polymarket", "kalshi")
 
     def run(self, ctx: Context) -> Result:
         s = ctx.scfg("movers")
@@ -99,12 +101,13 @@ class MoversStrategy:
 
 class NewMarketsStrategy:
     name = "new_markets"
+    providers = ("polymarket", "kalshi")
 
     def run(self, ctx: Context) -> Result:
         s = ctx.scfg("new_markets")
         res = Result(self.name)
         since = iso(ctx.now - dt.timedelta(hours=s.max_age_hours))
-        ms = ctx.catalog.open_markets("created_at>=? AND liquidity>=? AND accepting_orders=1", (since, s.min_liquidity))
+        ms = ctx.catalog.open_markets("created_at>=? AND (liquidity>=? OR volume24h>=?) AND accepting_orders=1", (since, s.min_liquidity, s.min_liquidity))
         ms = [
             m for m in ms
             if m.category not in SKIP_CATEGORIES and not m.is_updown and not m.series_slug and (m.end_date is None or m.end_date > ctx.now)
