@@ -29,6 +29,15 @@ def cmd_market(args) -> int:
     return 0
 
 
+def cmd_catalog(args) -> int:
+    from polypredictor.catalog import Catalog
+
+    cat = Catalog()
+    stats = cat.sync(full=True if args.full else None)
+    print(f"Catálogo atualizado: {stats}")
+    return 0
+
+
 def cmd_ship(args) -> int:
     from polypredictor import gitops
 
@@ -53,6 +62,10 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("market", help="detalhes de um mercado (slug, id ou condition id)")
     s.add_argument("ref")
     s.set_defaults(func=cmd_market)
+
+    s = sub.add_parser("catalog", help="atualiza o catálogo local de mercados")
+    s.add_argument("--full", action="store_true", help="força a varredura completa (~2 min)")
+    s.set_defaults(func=cmd_catalog)
 
     s = sub.add_parser("ship", help="branch + commit + push + PR + merge da mudança atual")
     s.add_argument("-t", "--title", required=True, help="título em primeira pessoa")

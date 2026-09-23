@@ -47,7 +47,7 @@ def ahead_of_origin() -> int:
 
 def sync_main() -> None:
     """No robô eu trago a main mais nova antes de cada tick, preservando edições locais."""
-    run("git", "fetch", "-q", "origin", timeout=180)
+    run("git", "fetch", "-q", "--prune", "origin", timeout=180)
     if current_branch() != "main":
         run("git", "checkout", "-q", "main")
     run("git", "pull", "-q", "--rebase", "--autostash", "origin", "main", timeout=180)
@@ -58,7 +58,7 @@ def _succeeds(*args: str) -> bool:
 
 
 def _land_on_main() -> None:
-    run("git", "fetch", "-q", "origin", timeout=180)
+    run("git", "fetch", "-q", "--prune", "origin", timeout=180)
     if current_branch() != "main":
         run("git", "checkout", "-q", "main")
     if _succeeds("git", "merge-base", "--is-ancestor", "main", "origin/main"):
