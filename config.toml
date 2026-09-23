@@ -48,7 +48,9 @@ top_n = 12
 [strategies.crypto]
 enabled = true
 auto_execute = true
-min_edge = 0.05                 # edge líquido mínimo já com a mistura modelo/mercado
+min_edge = 0.03                 # edge líquido mínimo já com a mistura modelo/mercado (0.05 não disparava nunca)
+max_position_usd = 25.0         # teto por mercado desta estratégia
+max_exposure_pct = 0.25         # teto somando todas as posições desta estratégia
 model_weight = 0.7              # peso do modelo na mistura com o preço do mercado
 min_price = 0.03
 max_price = 0.97
@@ -59,8 +61,11 @@ vol_mixture = [[0.8, 0.85], [0.2, 1.5]]   # mistura (peso, multiplicador da vol)
 
 [strategies.weather]
 enabled = true
-auto_execute = false            # desligado até o laboratório de edge provar o modelo (viés frio vs. NWS em 23/09)
-min_edge = 0.08                 # edge líquido mínimo já com a mistura modelo/mercado
+auto_execute = true             # religado em 23/09 com apostas pequenas: em paper, operar também é medir
+min_edge = 0.06                 # edge líquido mínimo já com a mistura modelo/mercado
+max_position_usd = 15.0         # muitas apostas pequenas: estatística rápida e um modelo ruim não come a banca
+max_exposure_pct = 0.25         # teto somando todas as posições de clima
+max_disagreement = 0.30         # modelo x meio do spread acima disso = provável erro meu; não aposto (o laboratório registra)
 model_weight = 0.5              # o mercado de clima é afiado; subo isso quando o Brier provar o modelo
 min_price = 0.02
 max_price = 0.98
@@ -106,6 +111,6 @@ skip_when_idle = true           # não chamo o Claude quando não há nada novo 
 active_hours = "00-24"          # janela (horário local) em que o agente pode rodar, ex.: "08-23"
 max_runs_per_day = 24           # teto diário de execuções do agente (protege a cota da assinatura)
 chrome = true
-max_research_per_tick = 2
+max_research_per_tick = 3
 research_cooldown_hours = 6
 min_edge = 0.03                 # edge líquido mínimo para o agente apostar (0.05 se a resolução for ambígua)

@@ -58,6 +58,22 @@ def room(exp: Exposure, market_id: str, event_id: str = "") -> float:
     return max(0.0, min(caps))
 
 
+def strategy_room(state: LedgerState, exp: Exposure, strategy: str) -> float | None:
+    """Teto da estratégia (strategies.<nome>.max_position_usd e max_exposure_pct); None se ela não tiver teto.
+
+    Em paper eu quero muitas apostas pequenas e espalhadas: é assim que a estatística por estratégia chega rápido
+    e um modelo ruim não consome a banca inteira das outras.
+    """
+    sc = (config.load().get("strategies") or {}).get(strategy) or {}
+    caps = []
+    if sc.get("max_position_usd"):
+        caps.append(float(sc["max_position_usd"]))
+    if sc.get("max_exposure_pct"):
+        used = sum(p.cost for p in state.positions.values() if p.strategy == strategy)
+        caps.append(float(sc["max_exposure_pct"]) * exp.equity - used)
+    return max(0.0, min(caps)) if caps else None
+
+
 def size_usd(prob: float, price: float, fee_per_share: float, exp: Exposure, market_id: str, event_id: str = "") -> float:
     """Tamanho sugerido: Kelly fracionado sobre o patrimônio, limitado pelo espaço de risco."""
     r = config.load().risk

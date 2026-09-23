@@ -204,14 +204,22 @@ def _auto_execute(rep: TickReport, broker: PaperBroker, ledger: Ledger, cfg) -> 
             rep.rejections.append(f"[{sig.strategy}] {sig.market.slug}: {res.message}")
 
 
-PRIORITY = {"arb": 0, "endgame": 1, "smart_money": 2, "movers": 3, "new_markets": 4, "weather": 5, "crypto": 6}
+# Onde erro de preço é mais provável vem primeiro. Endgame comum (92–98¢ com o prazo ainda correndo) quase sempre
+# está com preço justo: em 23/09 ele ocupava a fila inteira e o agente pesquisava e passava tick após tick.
+PRIORITY = {"arb": 0, "endgame_prazo": 1, "movers": 2, "new_markets": 3, "smart_money": 4, "endgame": 5}
+
+
+def _priority(s: Signal) -> int:
+    if s.strategy == "endgame" and "prazo técnico" in s.reason:
+        return PRIORITY["endgame_prazo"]  # evento que pode já ter acontecido: dá para confirmar o resultado
+    return PRIORITY.get(s.strategy, 9)
 
 
 def _research_queue(results: list[Result]) -> list[Signal]:
     # Sinais quantitativos sem execução automática ficam só na seção própria do briefing; na fila entram
     # os de pesquisa e as cestas de arbitragem que precisam de conferência humana.
     queue = [s for r in results for s in r.signals if s.kind == "research" or (s.kind == "arb" and not s.auto)]
-    queue.sort(key=lambda s: (PRIORITY.get(s.strategy, 9), -s.score))
+    queue.sort(key=lambda s: (_priority(s), -s.score))
     return queue
 
 

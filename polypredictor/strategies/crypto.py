@@ -162,6 +162,7 @@ class CryptoStrategy:
         if not parsed:
             return res
         ctx.catalog.refresh_prices([m for m, _ in parsed])
+        best_edge = None
         for m, spec in parsed:
             try:
                 S = self.spot(spec.asset)
@@ -184,6 +185,7 @@ class CryptoStrategy:
             if not side:
                 continue
             outcome, price, prob, edge = side
+            best_edge = edge if best_edge is None else max(best_edge, edge)
             if edge < s.min_edge or not s.min_price <= price <= s.max_price:
                 continue
             res.signals.append(
@@ -204,6 +206,7 @@ class CryptoStrategy:
                     details={"spot": S, "sigma": sigma, "T_days": T * 365, "p_yes": p, "p_model": p_model, "hi": hi, "lo": lo},
                 )
             )
+        res.stats["melhor_edge"] = round(best_edge, 3) if best_edge is not None else None
         res.stats["spots"] = {a: round(v, 2) for a, v in self._spot.items()}
         res.stats["vols"] = {a: round(v, 3) for a, v in self._vol.items()}
         res.signals.sort(key=lambda x: -(x.edge or 0))

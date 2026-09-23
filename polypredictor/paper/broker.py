@@ -143,6 +143,9 @@ class PaperBroker:
             target = risk.size_usd(prob, best, fps, exp, market.id, market.event_id)
         else:
             target = min(usd_amount or 0.0, risk.room(exp, market.id, market.event_id))
+        cap = risk.strategy_room(state, exp, strategy)
+        if cap is not None and cap < target:
+            target = cap
         if target < r.min_order_usd:
             return OrderResult(False, f"sem espaço de risco ou tamanho abaixo de {usd(r.min_order_usd)} (alvo {usd(target)})")
 
@@ -183,7 +186,7 @@ class PaperBroker:
         )
         msg = (
             f"COMPREI {fill.shares:g} {event['outcome']} de '{market.label}' a {cents(fill.avg_price)} "
-            f"({usd(fill.cash)} com taxa {usd(fill.fee)}; prob {prob if prob is not None else '-'}; edge {edge:+.3f})"
+            f"({usd(fill.cash)} com taxa {usd(fill.fee)}; prob {prob:.1%}; edge {edge:+.3f})"
             if edge is not None
             else f"COMPREI {fill.shares:g} {event['outcome']} de '{market.label}' a {cents(fill.avg_price)} ({usd(fill.cash)})"
         )
