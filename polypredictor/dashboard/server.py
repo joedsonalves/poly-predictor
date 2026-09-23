@@ -216,7 +216,8 @@ def api_positions(_q) -> dict:
             "bid": bid, "ask": ask, "value": _num(value, 2), "pnl": _num(value - p.cost, 2) if value is not None else None,
             "model_prob": p.model_prob, "entry_price": _num(p.entry_price), "end_date": p.end_date,
             "hours_left": _num(h, 1), "opened_at": p.opened_at, "thesis": p.thesis,
-            "url": f"https://polymarket.com/market/{p.slug}" if p.slug else None,
+            "url": (f"https://kalshi.com/markets/{p.slug.split('-')[0].lower()}" if p.token_id.startswith("K:")
+                    else f"https://polymarket.com/market/{p.slug}") if p.slug else None,
         })
     closed = [
         {"question": t.question, "outcome": t.outcome, "slug": t.slug, "strategy": t.strategy, "opened_at": t.opened_at,

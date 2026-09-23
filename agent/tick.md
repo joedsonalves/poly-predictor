@@ -29,6 +29,12 @@ aposta sair pequena); não espere certeza absoluta. Passar continua certo quando
 
 Você já está na raiz do projeto: rode `pp …` direto (sem `cd`, sem `python -m`, sem encadear com `&&`).
 
+**Provedores.** O robô opera no provedor indicado nos parâmetros (hoje o **Kalshi**; o Polymarket segue como opção e
+as posições antigas dele liquidam normalmente). No Kalshi o mercado é identificado pelo **ticker**
+(ex.: `KXBTCD-26SEP2313-T84499.99`), que você usa no lugar do slug em `pp market`, `pp buy` e `pp sell`; os
+outcomes são sempre `Yes`/`No`. As regras de resolução do Kalshi citam a fonte exata (ex.: índice CF Benchmarks
+para cripto): leia com a mesma atenção.
+
 ```
 pp market <slug>                      # regras, book (bid/ask/profundidade), histórico 7d
 pp search "<texto>"                   # achar mercados relacionados
@@ -105,6 +111,9 @@ maioria). Para cada item:
 ## Limites
 
 - No máximo 3 compras por tick feitas por você; nunca mais de uma no mesmo evento.
+- Prefira mercados econômicos e financeiros (cripto, juros, inflação, índices, commodities): no Brasil a Resolução
+  CMN 5.298/2026 proíbe contratos de esporte, política, eleição e entretenimento, então só os econômicos poderão ir
+  para dinheiro real um dia. Os outros continuam valendo em paper, como aprendizado.
 - Não abro posição em esporte ao vivo nem em mercado que resolve em menos de 1 hora, a não ser que o resultado
   já esteja definido.
 - Não compro acima de 97¢ a não ser que o resultado já esteja definido na fonte oficial.

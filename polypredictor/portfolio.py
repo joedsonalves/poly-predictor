@@ -3,23 +3,20 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from polypredictor.apis import clob, gamma
+from polypredictor import exchange
 from polypredictor.models import Market
 from polypredictor.paper.ledger import LedgerState
 from polypredictor.util import cents, hours_until, parse_ts, pct, table, usd
 
 
 def resolve_market(ref: str) -> Market:
-    """Busco o mercado fresco na Gamma (estado de aceitar ordens, taxa e regras atualizados)."""
-    raw = gamma.get_market(ref)
-    if not raw:
-        raise ValueError(f"mercado '{ref}' não encontrado (use pp search)")
-    return Market.from_gamma(raw)
+    """Busco o mercado fresco no provedor certo (estado de aceitar ordens, taxa e regras atualizados)."""
+    return exchange.resolve_market(ref)
 
 
 def position_marks(state: LedgerState) -> dict[str, tuple[float | None, float | None]]:
     tokens = list(state.positions)
-    return clob.top_of_book(tokens) if tokens else {}
+    return exchange.top_of_book(tokens) if tokens else {}
 
 
 @dataclass

@@ -12,7 +12,46 @@ from polypredictor.models import Market
 from polypredictor.util import cents, fmt_local, hours_until, pct, usd, utcnow
 
 
+def kalshi_market_view(ref: str, max_rules: int = 2500) -> str:
+    from polypredictor import exchange
+
+    m = exchange.kalshi_market(ref)
+    if m is None:
+        return f"Não achei o mercado '{ref}' no Kalshi. Use `pp search`."
+    h = hours_until(m.end_date)
+    status = "FECHADO" if m.closed else ("aceitando ordens" if m.accepting_orders else "sem ordens")
+    lines = [
+        f"# {m.question}  (Kalshi)",
+        f"Status: {status} | fecha: {fmt_local(m.end_date)}" + (f" ({h:.1f} h)" if h is not None else "")
+        + f" | vol 24h {usd(m.volume24h)} | taxa taker {m.fee_rate:.3f}·P·(1−P) (arredonda o centavo para cima)",
+        f"ticker: {m.slug} | evento: {m.event_slug} | série: {m.series_slug} | link: {m.url}",
+    ]
+    if m.strike_type:
+        lines.append(f"Strike: {m.strike_type} {m.floor_strike if m.floor_strike is not None else ''}"
+                     f"{' – ' + str(m.cap_strike) if m.cap_strike is not None else ''}")
+    if not m.closed:
+        lines.append("\n## Book")
+        for outcome, token in zip(m.outcomes, m.token_ids):
+            try:
+                b = exchange.book(token)
+            except Exception as exc:
+                lines.append(f"- {outcome}: sem book ({exc})")
+                continue
+            lines.append(f"- {outcome}: bid {cents(b.best_bid)} / ask {cents(b.best_ask)} | profundidade ±2¢: compra {usd(b.depth_usd('BUY'))}, venda {usd(b.depth_usd('SELL'))}")
+    else:
+        lines.append(f"Resultado: {m.uma_status or '?'}")
+    rules = m.description[:max_rules] + ("…" if len(m.description) > max_rules else "")
+    lines.append(f"\n## Regras de resolução\n{rules or '(sem regras)'}")
+    if m.resolution_source:
+        lines.append(f"Fonte: {m.resolution_source}")
+    return "\n".join(lines)
+
+
 def market_view(ref: str, max_rules: int = 2500) -> str:
+    from polypredictor.apis import kalshi
+
+    if kalshi.looks_like_ticker(ref):
+        return kalshi_market_view(ref, max_rules)
     raw = gamma.get_market(ref)
     if not raw:
         return f"Não achei o mercado '{ref}'. Use `pp search` para encontrar o slug."
@@ -67,6 +106,15 @@ def is_placeholder(m: Market) -> bool:
 
 
 def search_view(query: str, limit: int = 8) -> str:
+    from polypredictor.exchange import active_provider
+
+    if active_provider() == "kalshi":
+        from polypredictor.catalog import Catalog
+
+        found = Catalog().search(query, limit=limit * 5)
+        if not found:
+            return f"Nada encontrado para '{query}' no catálogo do Kalshi."
+        return "\n".join(f"- {m.question}: bid {cents(m.best_bid)} / ask {cents(m.best_ask)} | fecha {fmt_local(m.end_date)} | ticker: {m.slug}" for m in found)
     events = gamma.search(query, limit=limit)
     if not events:
         return f"Nada encontrado para '{query}'."
@@ -155,11 +203,19 @@ def doctor_view() -> str:
     lines = [
         "# pp doctor",
         f"- clone: {'ROBÔ (produção)' if paths.is_runtime else 'dev'} — {paths.root}",
-        f"- modo: {cfg.general.mode} | ledger: {paths.ledger}",
+        f"- modo: {cfg.general.mode} | provedor: {cfg.general.get('provider', 'polymarket')} | ledger: {paths.ledger}",
     ]
     lines.append(_check("Gamma API", lambda: f"{len(gamma.list_markets({'closed': 'false'}, 1))} mercado de teste"))
     lines.append(_check("CLOB API", lambda: str(http.get(f'{clob.CLOB}/time'))))
     lines.append(_check("Data API", lambda: "leaderboard ok" if data.leaderboard(limit=1) else "leaderboard vazio"))
+
+    def kalshi_state():
+        from polypredictor.apis import kalshi
+
+        st = http.get(f"{kalshi.BASE}/exchange/status") or {}
+        return "negociação aberta" if st.get("trading_active") else "negociação fechada"
+
+    lines.append(_check("Kalshi API", kalshi_state))
 
     def geo():
         g = http.get("https://polymarket.com/api/geoblock")

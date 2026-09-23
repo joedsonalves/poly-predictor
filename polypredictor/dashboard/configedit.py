@@ -39,6 +39,7 @@ LABELS = {
 # Regras por chave (seção.chave). Chaves sem regra ganham limites genéricos pelo nome/tipo.
 RULES: dict[str, dict] = {
     "general.mode": {"readonly": True, "note": "o modo real não existe; o robô opera só em paper"},
+    "general.provider": {"choices": ["kalshi", "polymarket"]},
     "paper.starting_bankroll": {"readonly": True, "note": "a banca inicial fica gravada no ledger no primeiro tick"},
     "schedule.tick_minutes": {"min": 1, "max": 1440, "step": 1},
     "risk.max_new_positions_per_tick": {"min": 0, "max": 50, "step": 1},

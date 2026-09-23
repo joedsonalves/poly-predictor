@@ -269,6 +269,7 @@ def build_prompt(briefing: str, cfg, rep, review_due: bool) -> str:
         f"- Chrome disponível: {'sim' if a.get('chrome', True) else 'não'}",
         f"- revisão diária: {'PENDENTE — faça neste tick' if review_due else 'não'}",
         f"- clone: {'robô (ledger oficial)' if paths.is_runtime else 'dev (ledger de rascunho)'}",
+        f"- provedor ativo: {cfg.general.get('provider', 'polymarket')}",
     ]
     return f"{protocol}\n\n---\n\n" + "\n".join(params) + f"\n\n---\n\n{briefing}"
 

@@ -21,6 +21,13 @@ caudas (viés de longshot) e em mercados pouco negociados.
 - Ignoro os "Up or Down" de 5 min a 4 h (território de robôs de alta frequência, com taxa de 7%).
 - O motor vende quando o bid líquido passa da probabilidade do modelo + `risk.exit_margin`.
 
+## No Kalshi (desde 23/09/2026)
+- Séries: acima/abaixo e faixa de BTC, ETH, SOL, XRP e DOGE (`kalshi.crypto_series`), com vencimentos de hora em
+  hora e semanais. O strike vem estruturado (`strike_type`, `floor_strike`, `cap_strike`).
+- Resolve pela média de 60 s do índice CF Benchmarks (BRTI/ERTI…) no fechamento: preço à vista da Coinbase (USD).
+- Opero até 15 min antes do vencimento (`min_hours_kalshi`); taxa 0,07·P·(1−P) arredondada para cima no centavo.
+- Foco do robô: até 60% do patrimônio, no máximo US$ 30 por mercado.
+
 ## Calibração
 Em 23/09/2026, contra ~280 mercados: diferença média modelo − mercado ≈ 0 e desvio médio de 1 a 1,6 pp. O modelo
 concorda com o mercado; os sinais aparecem só nas discrepâncias maiores (caudas de XRP/SOL).

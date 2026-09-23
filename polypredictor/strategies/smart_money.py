@@ -16,6 +16,7 @@ from polypredictor.util import parse_ts, to_float
 
 class SmartMoneyStrategy:
     name = "smart_money"
+    providers = ("polymarket",)
 
     @staticmethod
     def _buy_price(m: Market, outcome: str) -> float | None:

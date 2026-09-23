@@ -21,6 +21,12 @@ def _binance(path: str, params: dict):
     raise last  # type: ignore[misc]
 
 
+def coinbase_price(product: str) -> float:
+    """Preço à vista em dólar (o índice CF Benchmarks do Kalshi é calculado sobre bolsas em USD como a Coinbase)."""
+    res = http.get(f"https://api.exchange.coinbase.com/products/{product}/ticker", retries=1) or {}
+    return float(res["price"])
+
+
 def binance_price(symbol: str) -> float:
     return float(_binance("/api/v3/ticker/price", {"symbol": symbol})["price"])
 

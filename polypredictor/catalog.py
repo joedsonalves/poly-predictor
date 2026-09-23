@@ -1,8 +1,9 @@
-"""Catálogo local (SQLite) dos mercados abertos.
+"""Catálogo local (SQLite) dos mercados abertos dos dois provedores (Polymarket e Kalshi).
 
-A varredura completa dos ~60 mil mercados abertos pesa ~370 MB e leva ~2 min, então eu faço ela
-de tempos em tempos (config: catalog.full_sweep_hours) e, a cada tick, só atualizo o que importa:
-os mais negociados, os recém-criados e os preços (via /prices em lote) dos universos das estratégias.
+A varredura completa é pesada (Polymarket: ~40 mil mercados com liquidez em ~2 min; Kalshi: 60 mil+ em ~2 min),
+então ela roda de tempos em tempos (catalog.full_sweep_hours) em segundo plano e, a cada tick, eu só atualizo o
+que importa: no Polymarket os mais negociados e os recém-criados; no Kalshi as séries de cripto que o robô opera.
+As estratégias só enxergam os mercados do provedor ativo (general.provider).
 """
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ import time
 from collections.abc import Iterable
 
 from polypredictor import config
-from polypredictor.apis import clob, gamma
+from polypredictor.apis import clob, gamma, kalshi
 from polypredictor.config import paths
 from polypredictor.models import Market
 from polypredictor.util import iso, parse_ts, utcnow
@@ -28,10 +29,12 @@ FIELDS = [
     "accepting_orders", "archived", "restricted", "tick_size", "min_size", "fee_rate", "fee_exponent",
     "fee_type", "liquidity", "volume", "volume24h", "best_bid", "best_ask", "last_price", "change_1h",
     "change_24h", "change_1w", "uma_status", "description", "resolution_source", "sports_type",
+    "provider", "strike_type", "floor_strike", "cap_strike",
 ]
 JSON_FIELDS = {"outcomes", "token_ids", "outcome_prices"}
 DATE_FIELDS = {"end_date", "start_date", "created_at"}
 BOOL_FIELDS = {"neg_risk", "neg_risk_other", "neg_risk_augmented", "active", "closed", "accepting_orders", "archived", "restricted"}
+PROVIDER_SQL = "COALESCE(provider, 'polymarket')"
 
 SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS markets (
@@ -54,8 +57,14 @@ CREATE TABLE IF NOT EXISTS marks (
   ask REAL,
   PRIMARY KEY (token_id, ts)
 );
+CREATE TABLE IF NOT EXISTS kalshi_series (
+  ticker TEXT PRIMARY KEY,
+  category TEXT,
+  fee_multiplier REAL,
+  title TEXT,
+  sources TEXT
+);
 """
-
 
 MAX_DESCRIPTION = 3000  # as regras completas eu busco sob demanda em `pp market`
 
@@ -87,8 +96,16 @@ def _from_db(r: sqlite3.Row) -> Market:
             v = bool(v)
         elif v is None and f in ("fee_rate", "liquidity", "volume", "volume24h"):
             v = 0.0
+        elif v is None and f in ("provider", "strike_type"):
+            v = "polymarket" if f == "provider" else ""
         kw[f] = v
     return Market(**kw)
+
+
+def active_provider() -> str:
+    from polypredictor.exchange import active_provider as ap
+
+    return ap()
 
 
 class Catalog:
@@ -155,7 +172,12 @@ class Catalog:
     # ---------- leitura ----------
     def get(self, ref: str) -> Market | None:
         ref = ref.strip()
-        col = "condition_id" if ref.startswith("0x") else ("id" if ref.isdigit() else "slug")
+        if ref.startswith(kalshi.PREFIX):
+            col = "id"
+        elif kalshi.looks_like_ticker(ref):
+            col, ref = "id", kalshi.PREFIX + ref
+        else:
+            col = "condition_id" if ref.startswith("0x") else ("id" if ref.isdigit() else "slug")
         r = self.db.execute(f"SELECT * FROM markets WHERE {col}=? ORDER BY closed LIMIT 1", (ref,)).fetchone()
         return _from_db(r) if r else None
 
@@ -168,26 +190,65 @@ class Catalog:
                 return _from_db(r)
         return None
 
-    def open_markets(self, where: str = "", params: tuple = ()) -> list[Market]:
+    def open_markets(self, where: str = "", params: tuple = (), provider: str | None = None) -> list[Market]:
+        """Mercados abertos do provedor ativo (ou de `provider`; "all" para os dois)."""
+        provider = provider or active_provider()
         sql = "SELECT * FROM markets WHERE closed=0 AND active=1 AND archived=0"
+        args: tuple = ()
+        if provider != "all":
+            sql += f" AND {PROVIDER_SQL}=?"
+            args = (provider,)
         if where:
             sql += f" AND ({where})"
-        return [_from_db(r) for r in self.db.execute(sql, params).fetchall()]
+        return [_from_db(r) for r in self.db.execute(sql, args + tuple(params)).fetchall()]
 
     def event_markets(self, event_id: str) -> list[Market]:
-        return self.open_markets("event_id=?", (event_id,))
+        return self.open_markets("event_id=?", (event_id,), provider="all")
 
-    def count_open(self) -> int:
-        return self.db.execute("SELECT COUNT(*) FROM markets WHERE closed=0 AND active=1").fetchone()[0]
+    def count_open(self, provider: str | None = None) -> int:
+        provider = provider or active_provider()
+        return self.db.execute(
+            f"SELECT COUNT(*) FROM markets WHERE closed=0 AND active=1 AND {PROVIDER_SQL}=?", (provider,)
+        ).fetchone()[0]
+
+    def search(self, query: str, limit: int = 30, provider: str | None = None) -> list[Market]:
+        like = f"%{query.strip()}%"
+        return self.open_markets("(question LIKE ? OR event_title LIKE ? OR slug LIKE ?)", (like, like, like), provider)[:limit]
+
+    # ---------- séries do Kalshi ----------
+    def refresh_kalshi_series(self) -> int:
+        rows = [
+            (s.get("ticker"), s.get("category"), kalshi.num(s.get("fee_multiplier")), s.get("title"),
+             json.dumps([x.get("url") for x in s.get("settlement_sources") or [] if x.get("url")]))
+            for s in kalshi.series_list() if s.get("ticker")
+        ]
+        self.db.executemany("INSERT OR REPLACE INTO kalshi_series(ticker, category, fee_multiplier, title, sources) VALUES(?,?,?,?,?)", rows)
+        self.db.commit()
+        self.meta_set("kalshi_series_at", iso())
+        return len(rows)
+
+    def kalshi_series_info(self) -> dict[str, dict]:
+        if self.db.execute("SELECT 1 FROM kalshi_series LIMIT 1").fetchone() is None:
+            self.refresh_kalshi_series()
+        return {
+            r["ticker"]: {"category": r["category"], "fee_multiplier": r["fee_multiplier"], "title": r["title"],
+                          "settlement_sources": [{"url": u} for u in json.loads(r["sources"] or "[]")]}
+            for r in self.db.execute("SELECT * FROM kalshi_series")
+        }
+
+    def _kalshi_markets(self, raws: Iterable[dict], series: dict[str, dict]) -> list[Market]:
+        return [Market.from_kalshi(raw, series.get((raw.get("event_ticker") or "").split("-")[0])) for raw in raws]
 
     # ---------- sincronização ----------
-    def full_sweep_due(self) -> bool:
-        last = parse_ts(self.meta_get("last_full_sweep"))
+    def full_sweep_due(self, provider: str | None = None) -> bool:
+        provider = provider or active_provider()
+        key = "last_full_sweep" if provider == "polymarket" else f"last_full_sweep_{provider}"
+        last = parse_ts(self.meta_get(key))
         hours = config.load().catalog.full_sweep_hours
         return last is None or (utcnow() - last).total_seconds() > hours * 3600
 
     def full_sweep(self) -> dict:
-        """Varro os mercados abertos com liquidez mínima; o que sumiu da varredura sai do catálogo.
+        """Polymarket: varro os abertos com liquidez mínima; o que sumiu da varredura sai do catálogo.
 
         Sem filtro são ~193 mil mercados (8,5 min, 700 MB), quase todos props de esporte sem book.
         Com liquidez >= catalog.min_liquidity fica em ~40 mil e cabe em ~2 min.
@@ -203,15 +264,47 @@ class Catalog:
                 n += self.upsert(batch, seen_at=start)
                 batch.clear()
         n += self.upsert(batch, seen_at=start)
-        gone = self.db.execute("DELETE FROM markets WHERE seen_at < ?", (start,)).rowcount
+        gone = self.db.execute(f"DELETE FROM markets WHERE seen_at < ? AND {PROVIDER_SQL}='polymarket'", (start,)).rowcount
         cutoff = iso(utcnow() - dt.timedelta(days=30))
         self.db.execute("DELETE FROM marks WHERE ts < ?", (cutoff,))
         self.db.commit()
         self.meta_set("last_full_sweep", start)
         return {"markets": n, "removed": gone, "seconds": round(time.perf_counter() - t0, 1)}
 
-    def is_empty(self) -> bool:
-        return self.db.execute("SELECT 1 FROM markets LIMIT 1").fetchone() is None
+    def kalshi_full_sweep(self) -> dict:
+        """Kalshi: todos os abertos (sem os combos), guardando só os que têm algum negócio ou as séries que eu opero."""
+        t0 = time.perf_counter()
+        start = iso()
+        self.refresh_kalshi_series()
+        series = self.kalshi_series_info()
+        keep_series = set(config.load().get("kalshi", {}).get("crypto_series", []))
+        batch: list[dict] = []
+        n = seen = 0
+        for raw in kalshi.iter_markets(status="open"):
+            seen += 1
+            active = (kalshi.num(raw.get("volume_24h_fp")) or 0) > 0 or (kalshi.num(raw.get("open_interest_fp")) or 0) > 0
+            if active or (raw.get("event_ticker") or "").split("-")[0] in keep_series:
+                batch.append(raw)
+            if len(batch) >= 1000:
+                n += self.upsert(self._kalshi_markets(batch, series), seen_at=start)
+                batch.clear()
+        n += self.upsert(self._kalshi_markets(batch, series), seen_at=start)
+        gone = self.db.execute(f"DELETE FROM markets WHERE seen_at < ? AND {PROVIDER_SQL}='kalshi'", (start,)).rowcount
+        self.db.commit()
+        self.meta_set("last_full_sweep_kalshi", start)
+        return {"markets": n, "seen": seen, "removed": gone, "seconds": round(time.perf_counter() - t0, 1)}
+
+    def kalshi_refresh_series(self, tickers: list[str]) -> int:
+        """Preço fresco das séries que o robô opera (uma consulta paginada por série)."""
+        series = self.kalshi_series_info()
+        n = 0
+        for s in tickers:
+            n += self.upsert(self._kalshi_markets(kalshi.iter_markets(series_ticker=s, status="open"), series))
+        return n
+
+    def is_empty(self, provider: str | None = None) -> bool:
+        provider = provider or active_provider()
+        return self.db.execute(f"SELECT 1 FROM markets WHERE {PROVIDER_SQL}=? LIMIT 1", (provider,)).fetchone() is None
 
     def refresh_hot(self, n: int | None = None) -> int:
         n = n or config.load().catalog.hot_markets
@@ -224,29 +317,45 @@ class Catalog:
         return self.upsert(Market.from_gamma(r) for r in raws)
 
     def refresh_markets(self, refs: list[str]) -> int:
-        """Atualizo mercados específicos (ex.: onde tenho posição) direto da Gamma."""
+        """Atualizo mercados específicos (ex.: onde tenho posição) direto do provedor de cada um."""
         ids = [r for r in refs if r]
         if not ids:
             return 0
-        raws = gamma.get_markets(ids=ids) + gamma.get_markets(ids=ids, closed=True)
-        return self.upsert(Market.from_gamma(r) for r in raws)
+        k_ids = [i[len(kalshi.PREFIX):] for i in ids if i.startswith(kalshi.PREFIX)]
+        p_ids = [i for i in ids if not i.startswith(kalshi.PREFIX)]
+        n = 0
+        if p_ids:
+            raws = gamma.get_markets(ids=p_ids) + gamma.get_markets(ids=p_ids, closed=True)
+            n += self.upsert(Market.from_gamma(r) for r in raws)
+        if k_ids:
+            n += self.upsert(self._kalshi_markets(kalshi.markets_by_tickers(k_ids), self.kalshi_series_info()))
+        return n
 
     def refresh_prices(self, markets: list[Market]) -> int:
+        """Bid/ask do SIM em lote: CLOB /prices no Polymarket, /markets?tickers= no Kalshi."""
+        from polypredictor import exchange
+
         tokens = [m.yes_token for m in markets if m.yes_token]
         if not tokens:
             return 0
-        prices = clob.top_of_book(tokens)
+        prices = exchange.top_of_book(tokens)
         self.set_prices(prices)
         for m in markets:
             bid, ask = prices.get(m.yes_token, (m.best_bid, m.best_ask))
             m.best_bid, m.best_ask = bid, ask
         return len(prices)
 
-    def sync(self, full: bool | None = None) -> dict:
-        stats: dict = {}
-        if full or (full is None and self.full_sweep_due()):
-            stats["full"] = self.full_sweep()
-        stats["hot"] = self.refresh_hot()
-        stats["new"] = self.refresh_new()
-        stats["open"] = self.count_open()
+    def sync(self, full: bool | None = None, provider: str | None = None) -> dict:
+        provider = provider or active_provider()
+        stats: dict = {"provider": provider}
+        if provider == "kalshi":
+            if full or (full is None and self.full_sweep_due("kalshi")):
+                stats["full"] = self.kalshi_full_sweep()
+            stats["cripto"] = self.kalshi_refresh_series(list(config.load().get("kalshi", {}).get("crypto_series", [])))
+        else:
+            if full or (full is None and self.full_sweep_due("polymarket")):
+                stats["full"] = self.full_sweep()
+            stats["hot"] = self.refresh_hot()
+            stats["new"] = self.refresh_new()
+        stats["open"] = self.count_open(provider)
         return stats

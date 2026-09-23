@@ -5,7 +5,7 @@ import math
 from dataclasses import dataclass
 
 from polypredictor import config, risk
-from polypredictor.apis import clob
+from polypredictor import exchange
 from polypredictor.apis.clob import Book
 from polypredictor.fees import fee_per_share
 from polypredictor.models import Market
@@ -31,6 +31,13 @@ class Fill:
     def cash(self) -> float:
         """Quanto sai (compra) ou entra (venda) do caixa, já com a taxa."""
         return self.notional + self.fee if self.side == "BUY" else self.notional - self.fee
+
+
+def kalshi_fee(fill: "Fill | None", market: Market) -> "Fill | None":
+    """No Kalshi a taxa da ordem é arredondada para cima no centavo."""
+    if fill is not None and market.provider == "kalshi" and fill.fee > 0:
+        fill.fee = math.ceil(fill.fee * 100 - 1e-9) / 100
+    return fill
 
 
 def _floor2(x: float) -> float:
@@ -124,7 +131,7 @@ class PaperBroker:
         if shares is not None:
             return self._buy_shares(market, outcome, shares, strategy=strategy, thesis=thesis, book=book, extra=extra, ignore_limits=ignore_limits)
         token = market.token_for(outcome)
-        book = book or clob.book(token)
+        book = book or exchange.book(token)
         if not book.asks:
             return OrderResult(False, "book sem ofertas de venda")
         best = book.best_ask
@@ -154,7 +161,7 @@ class PaperBroker:
             limit = min(limit, max_price)
         if prob is not None:
             limit = min(limit, prob - min_edge - fps)  # nunca pago acima do preço em que o edge some
-        fill = simulate_buy(book.asks, usd_amount=target, limit=limit, rate=market.fee_rate, exponent=market.fee_exponent)
+        fill = kalshi_fee(simulate_buy(book.asks, usd_amount=target, limit=limit, rate=market.fee_rate, exponent=market.fee_exponent), market)
         if fill is None or fill.shares < book.min_size:
             got = fill.shares if fill else 0
             return OrderResult(False, f"execução de {got:g} shares abaixo do mínimo de {book.min_size:g} dentro do limite {cents(limit)}")
@@ -196,10 +203,10 @@ class PaperBroker:
         """Compra de quantidade exata (pernas de arbitragem): limite de slippage e caixa, sem Kelly."""
         r = config.load().risk
         token = market.token_for(outcome)
-        book = book or clob.book(token)
+        book = book or exchange.book(token)
         if not book.asks:
             return OrderResult(False, "book sem ofertas de venda")
-        fill = simulate_buy(book.asks, shares=shares, limit=book.best_ask + r.max_slippage, rate=market.fee_rate, exponent=market.fee_exponent)
+        fill = kalshi_fee(simulate_buy(book.asks, shares=shares, limit=book.best_ask + r.max_slippage, rate=market.fee_rate, exponent=market.fee_exponent), market)
         if fill is None or fill.shares < shares - 1e-6:
             return OrderResult(False, f"book não tem {shares:g} shares dentro do slippage")
         state = self.ledger.state()
@@ -235,13 +242,13 @@ class PaperBroker:
         if pos is None:
             return OrderResult(False, "não tenho posição nesse lado do mercado")
         qty = min(shares or pos.shares, pos.shares)
-        book = book or clob.book(token)
+        book = book or exchange.book(token)
         if not book.bids:
             return OrderResult(False, "book sem ofertas de compra")
         limit = book.best_bid - r.max_slippage
         if min_price is not None:
             limit = max(limit, min_price)
-        fill = simulate_sell(book.bids, shares=qty, limit=limit, rate=market.fee_rate, exponent=market.fee_exponent)
+        fill = kalshi_fee(simulate_sell(book.bids, shares=qty, limit=limit, rate=market.fee_rate, exponent=market.fee_exponent), market)
         if fill is None:
             return OrderResult(False, f"nenhuma oferta de compra acima de {cents(limit)}")
         event = self.ledger.append(

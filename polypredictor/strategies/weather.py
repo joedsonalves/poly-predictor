@@ -179,6 +179,7 @@ def _at(series: list[tuple[dt.datetime, float]], when: dt.datetime) -> float | N
 
 class WeatherStrategy:
     name = "weather"
+    providers = ("polymarket",)  # no Kalshi o clima resolve pelo weather.com/NWS CLI: falta mapear as estações
 
     def __init__(self):
         self._obs: dict[str, list[dict]] = {}
