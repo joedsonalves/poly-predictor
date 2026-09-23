@@ -17,7 +17,8 @@ min_order_usd = 2.0
 max_slippage = 0.03             # desvio máximo entre preço médio e melhor preço
 
 [catalog]
-full_sweep_hours = 6            # varredura completa dos ~60 mil mercados abertos
+full_sweep_hours = 6            # varredura completa (roda em segundo plano, ~2 min)
+min_liquidity = 500.0           # sem esse filtro são ~193 mil mercados, quase todos sem book
 hot_markets = 500               # top N por volume 24h atualizados a cada tick
 new_markets_pages = 3           # páginas (x100) de mercados recém-criados a cada tick
 
