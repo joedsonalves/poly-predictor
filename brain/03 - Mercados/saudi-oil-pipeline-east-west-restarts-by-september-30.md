@@ -1,0 +1,45 @@
+---
+slug: saudi-oil-pipeline-east-west-restarts-by-september-30
+mercado: "Saudi Oil Pipeline (East-West) restarts by September 30?"
+evento: "Saudi Oil Pipeline (East-West) restarts by...?"
+categoria: other
+condition_id: 0x2a25f3fd54fd0b18fee936f7f6b701e119c86f08f6d2a621b995193851014fb3
+link: https://polymarket.com/event/saudi-oil-pipeline-east-west-restarts-byptptpt/saudi-oil-pipeline-east-west-restarts-by-september-30
+fim: 2026-10-01T03:59:00Z
+criado: 2026-09-23T15:12:50Z
+atualizado: 2026-09-23T15:20:00Z
+preco_na_analise: 0.51
+prob_estimada: 0.78
+decisao: comprei
+revisar_apos: 2026-09-25T12:00:00Z
+tags: [mercado, other]
+---
+
+# Saudi Oil Pipeline (East-West) restarts by September 30?
+
+> [!info] Regras de resolução (copiadas do Polymarket)
+> On September 11, 2026, Saudi Arabia's Ministry of Energy announced that the East-West oil pipeline has been shut down.
+> This market will resolve to “Yes” if the government of Saudi Arabia announces that the East-West oil pipeline is operational or no longer shut down between market creation and the specified date, 11:59 PM ET. Otherwise, this market will resolve to “No”.
+> A qualifying announcement must express that the pipeline is presently operating; operation at partial or reduced capacity qualifies.
+> Announcements that attribute such a claim to third parties, state that the pipeline will or may operate in the future, describe work underway to restore operation, or frame resumption as expected, planned, or conditional, will not qualify.
+> Once a qualifying announcement is made, this market will resolve to “Yes,” regardless of any subsequent contradictory statements, or alternative information from other sources.
+> The resolution source for this market will be official information from the government of Saudi Arabia.
+
+## O que eu sei (com fontes)
+- Oleoduto fechado em 11/09 por precaução após ataques de drone (fonte Iraque), com danos em 3 estações de bombeamento.
+- Em 22/09, múltiplas fontes (Bloomberg, US News, Hydrocarbon Processing, oilprice.com) relatam que a Arábia Saudita **reiniciou** o oleoduto e já corre a 40% da capacidade, com volta total prevista em 6-8 semanas. Mas essas reportagens citam "sources say" — não é um comunicado oficial do governo saudita ainda.
+- Precedente de abril/2026: o Ministério da Energia saudita fez um comunicado oficial (spa.gov.sa) confirmando a recuperação total da capacidade após um ataque anterior — mostra que o ministério costuma anunciar oficialmente quando o oleoduto volta a operar.
+- A regra aceita operação em capacidade parcial/reduzida como qualificante — barra baixa para o "Yes".
+
+## Probabilidade
+- Visão de fora (taxa-base): quando a mídia já relata reinício físico confirmado por múltiplas fontes independentes, o comunicado oficial do governo costuma vir em poucos dias (regime saudita historicamente confirma rápido para estabilizar mercado de petróleo).
+- Visão de dentro (o que muda neste caso): reinício físico já em andamento (40% capacidade em 22/09), resta só o anúncio oficial formal — que a regra aceita mesmo em capacidade parcial. Restam 7.5 dias até o prazo (01/10).
+- Por que o mercado pode estar certo: a regra exige especificamente fonte "oficial do governo saudita", e as reportagens atuais são atribuídas a fontes anônimas, não a um comunicado formal do Ministério — ainda existe risco de atraso burocrático ou de o governo preferir esperar capacidade maior antes de anunciar.
+- Estimativa final: 78%
+
+## Decisão
+- Comprei Yes a 51¢ (edge líquido ~0.27, taxa 0 nesse mercado) — a barra da regra é baixa (capacidade parcial conta) e o oleoduto já está fisicamente operando segundo múltiplas fontes; o precedente de abril mostra que o Ministério da Energia costuma confirmar oficialmente com o oleoduto já restaurado. Usei 0.05 de edge mínimo pela ambiguidade de "fonte oficial" vs. reportagem por fontes anônimas.
+
+## Histórico
+- 23/09 12:12: nota criada com o preço em 51.0¢
+- 23/09 12:20: comprei Yes a 51¢, prob estimada 78%, decisão registrada.
