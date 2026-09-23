@@ -194,7 +194,8 @@ def scores(db: sqlite3.Connection | None = None, since_days: float = 30) -> list
         out.append({
             "strategy": strategy, "bucket": bucket, "n": n, "markets": len(a["markets"]),
             "brier_model": a["bm"] / n, "brier_blend": a["bb"] / n, "brier_market": a["bk"] / n,
-            "skill": 1 - (a["bm"] / n) / (a["bk"] / n) if a["bk"] else None,  # > 0: modelo melhor que o mercado
+            # > 0: modelo melhor que o mercado. Com o mercado quase perfeito (preços colados em 0/1) a razão explode.
+            "skill": 1 - a["bm"] / a["bk"] if a["bk"] / n > 1e-4 else None,
             "trades": t.get("n"), "trade_pnl": t.get("pnl"), "trade_roi": (t["pnl"] / t["cost"]) if t.get("cost") else None,
             "trade_hit": (t["wins"] / t["n"]) if t.get("n") else None,
         })

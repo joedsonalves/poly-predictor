@@ -5,7 +5,7 @@ mode = "paper"                  # paper | live (live ainda não existe)
 timezone = "America/Sao_Paulo"
 
 [schedule]
-tick_minutes = 300              # intervalo entre ticks; o Agendador do Windows acorda a cada minuto e respeita este valor
+tick_minutes = 10               # intervalo do motor (não gasta token); o agente tem cadência própria em [agent]
 git_sync = true                 # no clone do robô, puxo a main antes de cada tick
 ship = true                     # no clone do robô, cada tick com mudança vira commit + PR + merge
 
@@ -106,7 +106,8 @@ enabled = true
 model = "sonnet"
 effort = "medium"
 timeout_minutes = 8
-every_n_ticks = 6               # 6 = de hora em hora (plano Pro); com plano maior, 1 = todo tick. Urgência fura a fila
+every_n_ticks = 30              # 30 ticks de 10 min = agente a cada ~5 h (economia de tokens); com plano maior, 1 = todo tick
+urgent_min_gap_minutes = 60     # urgência (posição do agente pedindo atenção) chama o agente no máximo 1x por hora
 skip_when_idle = true           # não chamo o Claude quando não há nada novo para pesquisar, revisar ou registrar
 active_hours = "00-24"          # janela (horário local) em que o agente pode rodar, ex.: "08-23"
 max_runs_per_day = 24           # teto diário de execuções do agente (protege a cota da assinatura)
