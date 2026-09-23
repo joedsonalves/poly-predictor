@@ -57,13 +57,17 @@ def record(results, now: dt.datetime | None = None, db: sqlite3.Connection | Non
     now = now or utcnow()
     slot = f"{now:%Y-%m-%d}T{now.hour // SLOT_HOURS * SLOT_HOURS:02d}"
     rows = []
+    streams = []
     for r in results:
-        for m, p_model, p_blend in getattr(r, "preds", []):
+        streams.append((r.name, getattr(r, "preds", [])))
+        streams += list((getattr(r, "variants", None) or {}).items())
+    for name, preds in streams:
+        for m, p_model, p_blend in preds:
             # Sem book dos dois lados o mercado já fechou (o catálogo às vezes demora a saber): não serve de teste.
             if m.end_date is None or m.best_bid is None or m.best_ask is None:
                 continue
             rows.append((
-                r.name, m.id, slot, iso(now), p_model, p_blend, m.best_bid, m.best_ask, m.fee_rate, m.fee_exponent,
+                name, m.id, slot, iso(now), p_model, p_blend, m.best_bid, m.best_ask, m.fee_rate, m.fee_exponent,
                 round((m.end_date - now).total_seconds() / 3600, 2), iso(m.end_date), (m.label or "")[:160],
             ))
     if not rows:
@@ -169,7 +173,7 @@ def scores(db: sqlite3.Connection | None = None, since_days: float = 30) -> list
         k = (r["strategy"], r["market_id"])
         if k in traded:
             continue
-        sc = cfg.get(r["strategy"], {})
+        sc = cfg.get(r["strategy"].split(":")[0], {})  # variante usa o edge mínimo da estratégia-mãe
         t = _side_trade(r["p_blend"] if r["p_blend"] is not None else r["p_model"], bid, ask, r["fee_rate"] or 0.0,
                         r["fee_exp"] or 1.0, float(sc.get("min_edge", 0.05)))
         if t is None:

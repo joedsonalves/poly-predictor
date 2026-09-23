@@ -67,6 +67,10 @@ max_price = 0.98
 max_days_ahead = 3
 ensemble_shrink = 0.3           # fração do espalhamento do ensemble global usada na incerteza
 kernel_sd_f = [1.2, 1.8, 2.4, 3.0]        # desvio mínimo (°F) por dias de antecedência (0, 1, 2, 3)
+use_nws = true                  # nos EUA, a previsão horária oficial da NWS entra como mais uma fonte
+nws_sd_f = 1.3                  # erro típico (°F) que eu atribuo à NWS no dia (não tenho histórico dela)
+min_model_sd_f = 0.8            # piso (°F) do erro típico de cada fonte na ponderação
+nowcast_tau_h = 6.0             # em quantas horas o erro observado agora perde força (ajuste intradiário)
 
 [strategies.movers]
 enabled = true
