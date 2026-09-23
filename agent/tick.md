@@ -25,6 +25,8 @@ real, então cada decisão precisa ser registrada de um jeito que dê para audit
 
 ## Comandos que você usa
 
+Você já está na raiz do projeto: rode `pp …` direto (sem `cd`, sem `python -m`, sem encadear com `&&`).
+
 ```
 pp market <slug>                      # regras, book (bid/ask/profundidade), histórico 7d
 pp search "<texto>"                   # achar mercados relacionados

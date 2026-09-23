@@ -24,6 +24,17 @@ from polypredictor.util import fmt_local, iso, local_tz, parse_ts, utcnow
 log = logging.getLogger("polypredictor.tick")
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 LOCK_STALE_MINUTES = 40
+
+# O que o agente pode usar. Fica no código (e não na config) porque o próprio agente edita o config.toml, e no
+# modo -p o settings.json do projeto não vale para uma pasta que nunca foi aberta de forma interativa.
+AGENT_ALLOWED = [
+    "Bash(pp *)", "Bash(pp)", "Bash(cd *)",
+    "Read", "Glob", "Grep",
+    "Edit(brain/**)", "Edit(config.toml)",
+    "WebSearch", "WebFetch",
+    "mcp__claude-in-chrome",
+]
+AGENT_DENIED = ["Bash(pp ship *)", "Bash(git *)", "Read(./.env)", "Read(./.env.*)", "Edit(./.env)", "Edit(./.env.*)"]
 LIMIT_RE = re.compile(r"usage limit|limit reached|hit your (?:usage )?limit|out of (?:extra )?usage|limite de uso", re.I)
 
 
@@ -37,6 +48,10 @@ def setup_logging() -> None:
     fh = logging.FileHandler(paths.logs / f"tick-{day}.log", encoding="utf-8")
     fh.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s", "%Y-%m-%d %H:%M:%S"))
     fh._pp_tick = True  # type: ignore[attr-defined]
+    # O console só mostra avisos: o progresso eu imprimo com say(), senão cada linha sairia duas vezes.
+    for h in root.handlers:
+        if isinstance(h, logging.StreamHandler) and not isinstance(h, logging.FileHandler):
+            h.setLevel(logging.WARNING)
     root.addHandler(fh)
     root.setLevel(logging.INFO)
     for noisy in ("httpx", "httpcore"):
@@ -275,8 +290,9 @@ def run_agent(prompt: str, cfg) -> dict:
     cmd = [
         exe, "-p", "--output-format", "json", "--model", str(a.get("model", "sonnet")),
         "--permission-mode", "dontAsk", "--no-session-persistence",
-        # O ship é do runner; o agente não mexe em git.
-        "--disallowed-tools", "Bash(pp ship *)", "Bash(git *)",
+        "--allowed-tools", *AGENT_ALLOWED,
+        # O ship é do runner; o agente não mexe em git nem lê segredos.
+        "--disallowed-tools", *AGENT_DENIED,
     ]
     if a.get("effort"):
         cmd += ["--effort", str(a.effort)]
@@ -310,6 +326,10 @@ def run_agent(prompt: str, cfg) -> dict:
         "turns": data.get("num_turns"),
         "cost_usd": data.get("total_cost_usd"),
         "denials": len(data.get("permission_denials") or []),
+        "denied": [
+            f"{d.get('tool_name')}: {str((d.get('tool_input') or {}).get('command') or (d.get('tool_input') or {}).get('file_path') or d.get('tool_input'))[:160]}"
+            for d in (data.get("permission_denials") or [])[:8]
+        ],
     }
     if not out["ok"]:
         blob = f"{text} {stderr[-3000:]} {stdout[-1000:] if not data else ''}"
@@ -434,7 +454,9 @@ def _record_agent(result: dict, review_due: bool) -> None:
     today = utcnow().astimezone(local_tz()).date().isoformat()
     runs = {d: n for d, n in (st.get("agent_runs") or {}).items() if d >= (dt.date.fromisoformat(today) - dt.timedelta(days=7)).isoformat()}
     runs[today] = int(runs.get(today, 0)) + 1
-    updates: dict = {"agent_runs": runs, "last_agent": {**{k: result.get(k) for k in ("ok", "seconds", "turns", "cost_usd", "error")}, "at": iso(), "summary": (result.get("summary") or "")[:2000]}}
+    updates: dict = {"agent_runs": runs, "last_agent": {**{k: result.get(k) for k in ("ok", "seconds", "turns", "cost_usd", "error", "denied")}, "at": iso(), "summary": (result.get("summary") or "")[:2000]}}
+    if result.get("denied"):
+        log.warning("agente teve %d ferramenta(s) negada(s): %s", len(result["denied"]), result["denied"])
     if result.get("limited_until"):
         updates["agent_backoff_until"] = result["limited_until"]
         log.warning("cota da assinatura esgotada; agente volta em %s", result["limited_until"])
