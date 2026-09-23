@@ -179,6 +179,7 @@ class CryptoStrategy:
                 continue
             p = blend(p_model, m, float(s.get("model_weight", 0.7)))
             res.probs.update(token_probs(m, p))
+            res.preds.append((m, p_model, p))
             side = best_side(m, p)
             if not side:
                 continue

@@ -306,6 +306,19 @@ def api_note(q) -> dict:
     return {"file": rel, "text": f.read_text(encoding="utf-8") if f.exists() else ""}
 
 
+def api_lab(_q) -> dict:
+    from polypredictor import lab
+
+    def fetch():
+        db = lab.connect()
+        try:
+            return {"summary": lab.summary(db), "rows": lab.scores(db)}
+        finally:
+            db.close()
+
+    return CACHE.get("lab", 300, fetch)
+
+
 GET_ROUTES = {
     "/api/overview": api_overview,
     "/api/scheduler": api_scheduler,
@@ -317,6 +330,7 @@ GET_ROUTES = {
     "/api/logs": api_logs,
     "/api/brain": api_brain,
     "/api/note": api_note,
+    "/api/lab": api_lab,
 }
 
 

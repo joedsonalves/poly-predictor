@@ -206,6 +206,15 @@ def cmd_schedule(args) -> int:
     return 0
 
 
+def cmd_lab(args) -> int:
+    from polypredictor.lab import lab_view, resolve
+
+    if args.resolve:
+        print(f"Resolução: {resolve(limit=2000)}")
+    print(lab_view())
+    return 0
+
+
 def cmd_dashboard(args) -> int:
     from polypredictor.dashboard.server import serve
 
@@ -310,6 +319,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--dashboard", action="store_true", help="a tarefa do dashboard (no logon) em vez da do tick")
     s.add_argument("--here", action="store_true", help="permite instalar o tick no clone dev")
     s.set_defaults(func=cmd_schedule)
+
+    s = sub.add_parser("lab", help="laboratório de edge: Brier do modelo x mercado e trades simulados")
+    s.add_argument("--resolve", action="store_true", help="busca antes os resultados dos mercados vencidos")
+    s.set_defaults(func=cmd_lab)
 
     s = sub.add_parser("dashboard", help="painel web local para acompanhar e configurar o robô")
     s.add_argument("--port", type=int, default=8787)

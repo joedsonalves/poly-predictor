@@ -400,9 +400,26 @@ async function loadStrategies() {
         <td class="num">${p.open ?? 0}</td><td>${p.ready ? '<span class="good">sim</span>' : '<span class="muted">não</span>'}</td></tr>`;
     }).join("")}</tbody></table>`;
   $("#strat-criteria").textContent = `Critério para dinheiro real numa estratégia: ≥ ${d.criteria.min_closed} operações encerradas, ROI > 0, Brier do modelo < Brier do mercado e CLV > 0.`;
+  loadLab().catch((e) => ($("#lab-table").innerHTML = `<div class="empty">${esc(e.message)}</div>`));
   $$("#strat-table input[type=checkbox]").forEach((cb) => {
     cb.onchange = () => saveConfig({ [cb.dataset.path]: cb.checked }).then((ok) => { if (!ok) cb.checked = !cb.checked; });
   });
+}
+
+async function loadLab() {
+  const d = await api("/api/lab");
+  const s = d.summary;
+  $("#lab-summary").textContent = `${num(s.predictions, 0)} previsões · ${num(s.markets, 0)} mercados · ${num(s.resolved_markets, 0)} resolvidos`;
+  $("#lab-table").innerHTML = d.rows.length ? `<table><thead><tr><th>Estratégia</th><th>Antecedência</th><th class="num">Previsões</th><th class="num">Mercados</th>
+      <th class="num">Brier modelo</th><th class="num">Brier misturado</th><th class="num">Brier mercado</th><th class="num">Habilidade</th>
+      <th class="num">Trades simulados</th><th class="num">PnL / share</th><th class="num">ROI</th></tr></thead><tbody>
+    ${d.rows.map((r) => `<tr${r.bucket === "todas" ? ' style="font-weight:600"' : ""}><td>${esc(STRAT_LABEL[r.strategy] || r.strategy)}</td><td>${esc(r.bucket)}</td>
+      <td class="num">${num(r.n, 0)}</td><td class="num">${num(r.markets, 0)}</td><td class="num">${r.brier_model.toFixed(4)}</td>
+      <td class="num">${r.brier_blend.toFixed(4)}</td><td class="num">${r.brier_market.toFixed(4)}</td>
+      <td class="num ${tone(r.skill)}">${r.skill != null ? pct(r.skill, 1, true) : "–"}</td><td class="num">${r.trades ?? ""}</td>
+      <td class="num ${tone(r.trade_pnl)}">${r.trade_pnl != null ? usd(r.trade_pnl, true) : ""}</td>
+      <td class="num ${tone(r.trade_roi)}">${r.trade_roi != null ? pct(r.trade_roi, 1, true) : ""}</td></tr>`).join("")}</tbody></table>`
+    : '<div class="empty">Ainda sem mercados resolvidos com previsão registrada; os primeiros saem em cerca de um dia.</div>';
 }
 
 // ------------------------------------------------------------------ agente
