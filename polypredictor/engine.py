@@ -179,6 +179,12 @@ def _auto_execute(rep: TickReport, broker: PaperBroker, ledger: Ledger, cfg) -> 
     signals = [s for r in rep.results for s in r.signals if s.auto and s.kind in ("trade", "arb")]
     signals.sort(key=lambda s: -(s.edge or 0))
     held = {p.market_id for p in ledger.state().positions.values()}
+    # Carência: depois de sair de um mercado eu não entro de novo nele (de nenhum lado) por algumas horas. Perto do
+    # vencimento, com o preço colado no strike, o modelo oscila e trocar de lado a cada tick paga spread e taxa
+    # duas vezes (23/09: BTC acima de 84 mil, SIM → venda → NÃO → venda em 21 min, −US$ 24).
+    cool = float(cfg.risk.get("reentry_cooldown_hours", 2.0))
+    since = iso(utcnow() - dt.timedelta(hours=cool))
+    held |= {e.get("market_id") for e in ledger.events() if e.get("type") == "fill" and e.get("side") == "SELL" and (e.get("ts") or "") >= since}
     budget = int(cfg.risk.max_new_positions_per_tick)
     for sig in signals:
         if budget <= 0:
