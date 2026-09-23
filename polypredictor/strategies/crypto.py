@@ -109,6 +109,18 @@ def parse_crypto(m: Market) -> CryptoSpec | None:
     return None
 
 
+def vol_scale(T_years: float, table) -> float:
+    """Escala da volatilidade pela antecedência (treinada com o histórico do Kalshi: `pp train`).
+
+    `table` é uma lista [[até_horas, escala], …] em ordem crescente; fora dela a escala é 1.
+    """
+    hours = T_years * YEAR / 3600
+    for limit, scale in table or []:
+        if hours <= float(limit):
+            return float(scale)
+    return 1.0
+
+
 def model_prob(spec: CryptoSpec, S: float, T: float, sigma: float, mix, hi: float | None = None, lo: float | None = None) -> float:
     if spec.kind == "above":
         return mixture(p_above, S, spec.k1, T, sigma, mix)
@@ -211,6 +223,7 @@ class CryptoStrategy:
                     if spec.window_start is None or spec.window_start > ctx.now:
                         continue
                     hi, lo = self.extremes(spec.asset, spec.window_start, ctx.now)
+                sigma *= vol_scale(T, s.get("vol_scale_by_hours"))
                 p_model = model_prob(spec, S, T, sigma, mix, hi, lo)
             except Exception as exc:
                 res.errors.append(f"{m.slug}: {exc}")

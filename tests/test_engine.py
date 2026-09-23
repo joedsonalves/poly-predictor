@@ -56,3 +56,32 @@ def test_strategy_room_caps_per_market_and_total(monkeypatch):
     st.positions = {f"t{i}": Position(token_id=f"t{i}", strategy="weather", cost=24.0) for i in range(10)}  # US$ 240 em clima
     assert risk.strategy_room(st, exp, "weather") == 10.0  # sobra 250 − 240
     assert risk.strategy_room(st, exp, "research") is None  # sem teto configurado
+
+
+def test_auto_execute_respects_reentry_cooldown(tmp_path):
+    from polypredictor import config
+    from polypredictor.engine import _auto_execute
+    from polypredictor.paper.ledger import Ledger
+    from polypredictor.util import iso, utcnow
+
+    led = Ledger(tmp_path / "l.jsonl")
+    led.append({"type": "init", "bankroll": 100.0})
+    led.append({"type": "fill", "side": "SELL", "token_id": "t", "market_id": "1", "shares": 1, "price": 0.5, "ts": iso(utcnow())})
+
+    class FakeBroker:
+        bought: list = []
+
+        def buy(self, market, outcome, **kw):
+            self.bought.append(market.id)
+
+            class R:
+                ok, message = True, "ok"
+            return R()
+
+    rep = TickReport(tick=1, started=dt.datetime.now(dt.timezone.utc))
+    rep.results = [Result("crypto", signals=[Signal("crypto", mk("1"), "No", kind="trade", auto=True, edge=0.1, model_prob=0.6),
+                                             Signal("crypto", mk("2"), "Yes", kind="trade", auto=True, edge=0.05, model_prob=0.6)])]
+    broker = FakeBroker()
+    _auto_execute(rep, broker, led, config.load())
+    # O mercado 1 acabou de ser vendido: fica de fora mesmo com o edge maior.
+    assert broker.bought == ["2"]

@@ -52,7 +52,10 @@ pp portfolio | pp report              # posições, caixa, PnL | performance e c
 
 ## Roteiro do tick (nesta ordem, parando quando o tempo apertar)
 
-**1. Alertas e posições que pedem atenção.** Para cada posição listada em "Posições que pedem atenção":
+**1. Alertas e posições que pedem atenção.** Posições das estratégias quantitativas (`crypto`, `weather`, `arb`)
+são do motor, que sai delas pelo modelo: **não compre, não venda e não "corrija" essas posições** (em 23/09 eu vendi
+um NÃO de BTC a 21,5¢ que o motor tinha acabado de comprar, e isso só somou custo). Para cada posição das outras
+estratégias listada em "Posições que pedem atenção":
 pesquise o que mudou, atualize a nota e decida manter ou vender (`pp sell … --reason`). Posição caindo não é
 motivo para vender; tese quebrada é.
 
