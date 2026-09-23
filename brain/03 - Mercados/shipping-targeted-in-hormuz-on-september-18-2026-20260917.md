@@ -7,11 +7,11 @@ condition_id: 0xf48c2b81f6476a0dcb2c76b371782bbb95ee7f7fe2e1e5ce28465723dcf52045
 link: https://polymarket.com/event/shipping-successfully-targeted-in-hormuz-onptptpt/shipping-targeted-in-hormuz-on-september-18-2026-20260917
 fim: 2026-09-18T19:59:00Z
 criado: 2026-09-23T12:02:50Z
-atualizado: 2026-09-23T12:05:00Z
-preco_na_analise: 0.96
+atualizado: 2026-09-23T22:40:00Z
+preco_na_analise: 0.97
 prob_estimada: 0.99
-decisao: comprei
-revisar_apos: 2026-09-24T12:00:00Z
+decisao: monitorar
+revisar_apos: 2026-09-26T12:00:00Z
 tags: [mercado, other]
 ---
 
@@ -45,3 +45,4 @@ tags: [mercado, other]
 ## Histórico
 - 23/09 09:02: nota criada com o preço em 96.0¢
 - 23/09 09:05: confirmei o ataque em fontes independentes e comprei Yes a 96.0¢
+- 23/09 19:40: mercado continua aberto (aguardando janela de 3 dias da regra de conflito de relatos), preço subiu para 97¢. Nada de novo que quebre a tese — mantive a posição sem mexer, ainda é o modelo/motor que segura, não decisão minha de venda.

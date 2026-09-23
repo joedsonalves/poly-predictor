@@ -7,10 +7,10 @@ condition_id: 0x2a25f3fd54fd0b18fee936f7f6b701e119c86f08f6d2a621b995193851014fb3
 link: https://polymarket.com/event/saudi-oil-pipeline-east-west-restarts-byptptpt/saudi-oil-pipeline-east-west-restarts-by-september-30
 fim: 2026-10-01T03:59:00Z
 criado: 2026-09-23T15:12:50Z
-atualizado: 2026-09-23T15:20:00Z
-preco_na_analise: 0.51
-prob_estimada: 0.78
-decisao: comprei
+atualizado: 2026-09-23T22:40:00Z
+preco_na_analise: 0.47
+prob_estimada: 0.75
+decisao: monitorar
 revisar_apos: 2026-09-25T12:00:00Z
 tags: [mercado, other]
 ---
@@ -43,3 +43,4 @@ tags: [mercado, other]
 ## Histórico
 - 23/09 12:12: nota criada com o preço em 51.0¢
 - 23/09 12:20: comprei Yes a 51¢, prob estimada 78%, decisão registrada.
+- 23/09 19:40: preço caiu para 47¢ sem notícia nova que quebre a tese (continua sem comunicado oficial do Ministério, mas o reinício físico segue confirmado por múltiplas fontes). Tentei reforçar a posição (`--auto`) e o robô recusou por falta de espaço de risco — mantive a posição como está.
