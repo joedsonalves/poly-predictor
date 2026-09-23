@@ -85,6 +85,60 @@ def search_view(query: str, limit: int = 8) -> str:
     return "\n".join(out)
 
 
+def status_view() -> str:
+    from polypredictor import runner
+    from polypredictor.state import load_state
+    from polypredictor.util import local_tz, parse_ts
+
+    cfg = config.load()
+    st = load_state()
+    now = utcnow()
+    lines = [
+        "# Estado do robô",
+        f"- clone: {'ROBÔ (produção)' if paths.is_runtime else 'dev'} | modo {cfg.general.mode} | intervalo {cfg.schedule.tick_minutes} min",
+        f"- pausado: {'SIM — ' + paths.pause_flag.read_text(encoding='utf-8') if paths.pause_flag.exists() else 'não'}",
+        f"- tick rodando agora: {'sim' if runner.lock_active() else 'não'}",
+    ]
+    last = parse_ts(st.get("last_tick_start"))
+    if last:
+        t = st.get("last_tick") or {}
+        lines.append(
+            f"- último tick: #{t.get('tick', st.get('tick', '?'))} em {fmt_local(last)} ({st.get('last_tick_seconds', '?')}s) — "
+            f"patrimônio {usd(t.get('equity'))}, {t.get('entries', 0)} entradas, {t.get('exits', 0)} saídas"
+            + (f" | ERRO: {t['error']}" if t.get("error") else "")
+        )
+        nxt = runner.next_tick_at(st)
+        lines.append(f"- próximo tick: {fmt_local(nxt)}" + (" (vencido; roda no próximo minuto)" if nxt and nxt <= now else ""))
+    else:
+        lines.append("- nenhum tick rodou ainda")
+    a = cfg.agent
+    today = now.astimezone(local_tz()).date().isoformat()
+    lines.append(
+        f"- agente: {'ligado' if a.enabled else 'desligado'} ({a.model}/{a.get('effort', '-')}, a cada {a.every_n_ticks} tick(s), "
+        f"janela {a.get('active_hours', '00-24')}) | execuções hoje: {(st.get('agent_runs') or {}).get(today, 0)}/{a.get('max_runs_per_day', '-')}"
+    )
+    backoff = parse_ts(st.get("agent_backoff_until"))
+    if backoff and backoff > now:
+        lines.append(f"- agente em espera: cota da assinatura volta às {fmt_local(backoff)}")
+    la = st.get("last_agent")
+    if la:
+        lines.append(
+            f"- última execução do agente: {fmt_local(parse_ts(la.get('at')))} — {'ok' if la.get('ok') else 'FALHOU'} "
+            f"em {la.get('seconds', '?')}s, {la.get('turns', '?')} turnos"
+            + (f" | {la.get('error')}" if not la.get("ok") else "")
+        )
+    for key, label in (("last_git_error", "último erro de git"), ("last_ship_error", "último erro de ship")):
+        if st.get(key):
+            lines.append(f"- {label}: {st[key]}")
+    try:
+        from polypredictor import scheduler
+
+        lines.append(f"- agendador do Windows: {scheduler.status_line()}")
+    except Exception as exc:  # o agendador é opcional (ex.: clone dev)
+        lines.append(f"- agendador do Windows: indisponível ({exc})")
+    return "\n".join(lines)
+
+
 def _check(name: str, fn) -> str:
     t0 = time.perf_counter()
     try:

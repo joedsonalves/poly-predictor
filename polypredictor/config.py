@@ -34,6 +34,12 @@ def load() -> Section:
         return Section(tomllib.load(fh))
 
 
+def reload() -> Section:
+    """Depois de um git pull (ou de salvar pelo dashboard) eu descarto o cache e leio de novo."""
+    load.cache_clear()
+    return load()
+
+
 class Paths:
     root = ROOT
     data = ROOT / "data"
@@ -43,7 +49,9 @@ class Paths:
     state = ROOT / "data" / "state.json"
     brain = ROOT / "brain"
     agent_prompt = ROOT / "agent" / "tick.md"
-    pause_flag = ROOT / "PAUSE"
+    pause_flag = ROOT / "data" / "PAUSE"  # em data/ (fora do git): pausar não pode virar commit
+    tick_lock = ROOT / "data" / "tick.lock"
+    venv_scripts = ROOT / ".venv" / "Scripts"
 
     @property
     def is_runtime(self) -> bool:

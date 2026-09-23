@@ -4,6 +4,11 @@
 mode = "paper"                  # paper | live (live ainda não existe)
 timezone = "America/Sao_Paulo"
 
+[schedule]
+tick_minutes = 10               # intervalo entre ticks; o Agendador do Windows acorda a cada minuto e respeita este valor
+git_sync = true                 # no clone do robô, puxo a main antes de cada tick
+ship = true                     # no clone do robô, cada tick com mudança vira commit + PR + merge
+
 [paper]
 starting_bankroll = 1000.0
 
@@ -92,7 +97,11 @@ enabled = true
 model = "sonnet"
 effort = "medium"
 timeout_minutes = 8
-every_n_ticks = 1               # 1 = chama o Claude em todo tick de 10 min
+every_n_ticks = 1               # 1 = chama o Claude em todo tick
+skip_when_idle = true           # não chamo o Claude quando não há nada novo para pesquisar, revisar ou registrar
+active_hours = "00-24"          # janela (horário local) em que o agente pode rodar, ex.: "08-23"
+max_runs_per_day = 144          # teto diário de execuções do agente (protege a cota da assinatura)
 chrome = true
 max_research_per_tick = 2
 research_cooldown_hours = 6
+min_edge = 0.03                 # edge líquido mínimo para o agente apostar (0.05 se a resolução for ambígua)
