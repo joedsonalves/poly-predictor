@@ -3,10 +3,11 @@ from __future__ import annotations
 
 from polypredictor import brain
 from polypredictor.config import paths
-from polypredictor.engine import TickReport, load_state
+from polypredictor.engine import TickReport
 from polypredictor.paper.ledger import Ledger
 from polypredictor.portfolio import portfolio_view
 from polypredictor.report import performance_view
+from polypredictor.state import load_state
 from polypredictor.util import cents, fmt_local, local_tz, pct, table, usd, utcnow
 
 

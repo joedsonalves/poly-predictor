@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import datetime as dt
-import json
 import logging
 import os
 import subprocess
@@ -18,6 +17,7 @@ from polypredictor.paper.broker import PaperBroker
 from polypredictor.paper.ledger import Ledger
 from polypredictor.paper.settle import settle_resolved
 from polypredictor.portfolio import Summary, bid_marks, position_marks, summarize
+from polypredictor.state import load_state, save_state
 from polypredictor.strategies import run_all
 from polypredictor.strategies.base import Context, Result, Signal
 from polypredictor.util import hours_until, iso, parse_ts, utcnow
@@ -26,21 +26,6 @@ log = logging.getLogger(__name__)
 QUANT = {"crypto", "weather"}
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 DETACHED = getattr(subprocess, "DETACHED_PROCESS", 0)
-
-
-def load_state() -> dict:
-    try:
-        return json.loads(paths.state.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-
-
-def save_state(**updates) -> dict:
-    st = load_state()
-    st.update(updates)
-    paths.ensure()
-    paths.state.write_text(json.dumps(st, indent=2, ensure_ascii=False), encoding="utf-8")
-    return st
 
 
 @dataclass
