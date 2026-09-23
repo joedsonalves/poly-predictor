@@ -39,6 +39,9 @@ def request(method: str, url: str, *, params=None, json=None, retries: int = 3, 
             if r.status_code >= 400:
                 # Erro do meu lado (4xx): não adianta repetir.
                 raise HttpError(r.status_code, url, r.text)
+            # Algumas APIs (ex.: METAR sem dados) respondem 204 ou corpo vazio: trato como "nada".
+            if r.status_code == 204 or not r.content.strip():
+                return None
             return r.json()
         except HttpError as exc:
             last = exc

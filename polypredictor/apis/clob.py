@@ -6,6 +6,7 @@ preços eu só preciso do topo do book do token SIM.
 from __future__ import annotations
 
 import datetime as dt
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 from polypredictor import http
@@ -88,19 +89,30 @@ def books(token_ids: list[str]) -> dict[str, Book]:
     return out
 
 
-def top_of_book(token_ids: list[str]) -> dict[str, tuple[float | None, float | None]]:
-    """Melhor bid e melhor ask em lote via /prices (BUY = melhor bid, SELL = melhor ask)."""
-    out: dict[str, tuple[float | None, float | None]] = {}
+def top_of_book(token_ids: list[str], workers: int = 6) -> dict[str, tuple[float | None, float | None]]:
+    """Melhor bid e melhor ask em lote via /prices (BUY = melhor bid, SELL = melhor ask), em paralelo."""
     ids = list(dict.fromkeys(t for t in token_ids if t))
-    for i in range(0, len(ids), 250):  # 250 tokens x 2 lados = 500 entradas, o limite do payload
-        chunk = ids[i : i + 250]
+    chunks = [ids[i : i + 250] for i in range(0, len(ids), 250)]  # 250 tokens x 2 lados = limite de 500 entradas
+
+    def fetch(chunk: list[str]) -> dict[str, tuple[float | None, float | None]]:
         body = [{"token_id": t, "side": s} for t in chunk for s in ("BUY", "SELL")]
         res = http.post(f"{CLOB}/prices", json=body) or {}
+        part = {}
         for t in chunk:
             sides = res.get(t) or {}
             bid = to_float(sides.get("BUY"))
             ask = to_float(sides.get("SELL"))
-            out[t] = (bid if bid else None, ask if ask else None)
+            part[t] = (bid if bid else None, ask if ask else None)
+        return part
+
+    out: dict[str, tuple[float | None, float | None]] = {}
+    if len(chunks) <= 1:
+        for c in chunks:
+            out.update(fetch(c))
+        return out
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for part in pool.map(fetch, chunks):
+            out.update(part)
     return out
 
 
