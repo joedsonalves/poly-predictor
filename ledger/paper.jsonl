@@ -94,3 +94,16 @@
 {"ts": "2026-09-24T15:30:10Z", "mode": "paper", "type": "settle", "token_id": "62526364970158724509548375966965254424570726955199568086021063066838256752772", "slug": "lowest-temperature-in-tokyo-on-september-24-2026-21c", "payout": 0.0, "shares": 89.23}
 {"ts": "2026-09-24T16:30:09Z", "mode": "paper", "type": "settle", "token_id": "87040159215414665606694797901610144411994888309061643713131596523283766349723", "slug": "highest-temperature-in-shanghai-on-september-24-2026-29c", "payout": 1.0, "shares": 37.46}
 {"ts": "2026-09-24T16:30:09Z", "mode": "paper", "type": "settle", "token_id": "33560918624615429320514907406767208144125359466552517565529660781174548299157", "slug": "highest-temperature-in-qingdao-on-september-24-2026-26c", "payout": 0.0, "shares": 9.99}
+{"ts": "2026-09-24T21:10:10Z", "mode": "paper", "type": "settle", "token_id": "K:KXBTCD-26SEP2417-T84499.99:no", "slug": "KXBTCD-26SEP2417-T84499.99", "payout": 1.0, "shares": 50.260000000000005}
+{"ts": "2026-09-24T21:10:10Z", "mode": "paper", "type": "settle", "token_id": "K:KXETHD-26SEP2417-T2739.99:yes", "slug": "KXETHD-26SEP2417-T2739.99", "payout": 0.0, "shares": 113.59}
+{"ts": "2026-09-24T21:10:10Z", "mode": "paper", "type": "settle", "token_id": "K:KXETHD-26SEP2417-T2619.99:no", "slug": "KXETHD-26SEP2417-T2619.99", "payout": 0.0, "shares": 35.0}
+{"ts": "2026-09-24T21:10:10Z", "mode": "paper", "type": "settle", "token_id": "K:KXBTCD-26SEP2417-T82249.99:yes", "slug": "KXBTCD-26SEP2417-T82249.99", "payout": 1.0, "shares": 33.45}
+{"ts": "2026-09-24T21:10:10Z", "mode": "paper", "type": "settle", "token_id": "K:KXBTCD-26SEP2417-T82749.99:yes", "slug": "KXBTCD-26SEP2417-T82749.99", "payout": 1.0, "shares": 2.38}
+{"ts": "2026-09-24T21:10:10Z", "mode": "paper", "type": "settle", "token_id": "K:KXBTCD-26SEP2417-T82999.99:yes", "slug": "KXBTCD-26SEP2417-T82999.99", "payout": 1.0, "shares": 2.49}
+{"ts": "2026-09-24T21:10:10Z", "mode": "paper", "type": "settle", "token_id": "K:KXBTCD-26SEP2417-T82499.99:yes", "slug": "KXBTCD-26SEP2417-T82499.99", "payout": 1.0, "shares": 2.27}
+{"ts": "2026-09-24T21:10:10Z", "mode": "paper", "type": "settle", "token_id": "K:KXBTCD-26SEP2417-T84249.99:no", "slug": "KXBTCD-26SEP2417-T84249.99", "payout": 0.0, "shares": 7.0}
+{"ts": "2026-09-24T21:10:10Z", "mode": "paper", "type": "settle", "token_id": "K:KXBTCD-26SEP2417-T86249.99:no", "slug": "KXBTCD-26SEP2417-T86249.99", "payout": 1.0, "shares": 16.96}
+{"ts": "2026-09-24T21:10:10Z", "mode": "paper", "type": "settle", "token_id": "K:KXBTCD-26SEP2417-T84999.99:no", "slug": "KXBTCD-26SEP2417-T84999.99", "payout": 1.0, "shares": 29.12}
+{"ts": "2026-09-24T21:10:10Z", "mode": "paper", "type": "settle", "token_id": "K:KXBTCD-26SEP2417-T81749.99:yes", "slug": "KXBTCD-26SEP2417-T81749.99", "payout": 1.0, "shares": 9.17}
+{"ts": "2026-09-24T21:10:10Z", "mode": "paper", "type": "settle", "token_id": "K:KXBTCD-26SEP2417-T84749.99:no", "slug": "KXBTCD-26SEP2417-T84749.99", "payout": 1.0, "shares": 7.16}
+{"ts": "2026-09-24T21:10:10Z", "mode": "paper", "type": "settle", "token_id": "K:KXBTCD-26SEP2417-T81999.99:yes", "slug": "KXBTCD-26SEP2417-T81999.99", "payout": 1.0, "shares": 3.18}
