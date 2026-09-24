@@ -107,3 +107,5 @@
 {"ts": "2026-09-24T21:10:10Z", "mode": "paper", "type": "settle", "token_id": "K:KXBTCD-26SEP2417-T81749.99:yes", "slug": "KXBTCD-26SEP2417-T81749.99", "payout": 1.0, "shares": 9.17}
 {"ts": "2026-09-24T21:10:10Z", "mode": "paper", "type": "settle", "token_id": "K:KXBTCD-26SEP2417-T84749.99:no", "slug": "KXBTCD-26SEP2417-T84749.99", "payout": 1.0, "shares": 7.16}
 {"ts": "2026-09-24T21:10:10Z", "mode": "paper", "type": "settle", "token_id": "K:KXBTCD-26SEP2417-T81999.99:yes", "slug": "KXBTCD-26SEP2417-T81999.99", "payout": 1.0, "shares": 3.18}
+{"ts": "2026-09-24T21:40:09Z", "mode": "paper", "type": "settle", "token_id": "K:KXXRPD-26SEP2417-T1.4799:no", "slug": "KXXRPD-26SEP2417-T1.4799", "payout": 0.0, "shares": 4.0}
+{"ts": "2026-09-24T21:40:09Z", "mode": "paper", "type": "settle", "token_id": "K:KXXRPD-26SEP2417-T1.4399:no", "slug": "KXXRPD-26SEP2417-T1.4399", "payout": 0.0, "shares": 97.66}
