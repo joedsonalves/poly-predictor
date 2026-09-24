@@ -39,3 +39,4 @@ tags: [mercado, other]
 - 24/09 05:42: nota criada com o preço em 90.0¢
 - 24/09 05:45: comprei 32 Yes a 90,0¢, prob estimada 97%, edge +0,064
 - 24/09 06:50 (tick 157): book em 97¢/99¢. Spot em $92,18 (convextrade.com, 24/09) — buffer de ~$2,2 sobre o strike, faltando ~8,7h para o settlement. Tese confirmada, sem ação.
+- 24/09 10:44 (tick 180): pediu atenção de novo (fecha em ~4,8h). Spot em ~$93,96 (convextrade.com), buffer de ~$4,0 sobre o strike 89,99. Tese reforçada, mantive a posição.

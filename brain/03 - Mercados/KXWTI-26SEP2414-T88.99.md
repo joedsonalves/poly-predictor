@@ -41,3 +41,4 @@ tags: [mercado, other]
 - 24/09 05:48: revisei — spot subiu para ~$92,5 (ainda mais longe do strike), settlement em ~9,8h. Bid caiu para 61¢ só por falta de liquidez no book, não por mudança na tese. Mantenho a posição, tese intacta.
 - 24/09 05:20 (tick 148): o bid do Yes caiu para 61¢ (book fino, ask ainda em 99¢ — spread grande sugere pouca liquidez, não mudança de tese). Confirmei que o WTI segue em ~$92,47, buffer de ~$3,5 acima do strike, faltando ~10h para o settlement. Mantenho a posição sem alteração — a tese (preço à vista bem acima do strike) segue de pé.
 - 24/09 06:50 (tick 157): book recuperou (bid 98¢/ask 99¢). Spot em $92,18 (convextrade.com, 24/09) — buffer de ~$3,2 sobre o strike, faltando ~8,7h. Tese confirmada, sem ação.
+- 24/09 10:44 (tick 180): pediu atenção de novo (fecha em ~4,8h). Spot em ~$93,96 (convextrade.com), buffer de ~$5,0 sobre o strike 88,99. Tese ainda mais forte, mantive a posição.

@@ -38,3 +38,4 @@ tags: [mercado, other]
 - 24/09 05:42: nota criada com o preço em 90.0¢
 - 24/09 05:47: comprei 55,63 Yes a 90,0¢, prob estimada 97%, edge +0,064
 - 24/09 06:50 (tick 157): book caiu para 75,0¢/77,0¢ (PnL -$8,70), mas o spot do Brent segue em ~$102,34/bbl (fortune.com, 23/09), $3,84 acima do strike. Confirmei que a queda no book é ruído de liquidez fina, não mudança de tese — mantive a posição, sem vender.
+- 24/09 10:44 (tick 180): pediu atenção de novo (fim em 7h). Reconfirmei Brent em ~$102,34/bbl, ainda bem acima do strike 98,50. Tese intacta, mantive a posição sem vender.
