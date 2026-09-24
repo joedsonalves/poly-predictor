@@ -7,8 +7,8 @@ condition_id: KXWTI-26SEP2414-T88.99
 link: https://kalshi.com/markets/kxwti
 fim: 2026-09-24T18:30:00Z
 criado: 2026-09-24T03:42:04Z
-atualizado: 2026-09-24T08:48:00Z
-preco_na_analise: 0.61
+atualizado: 2026-09-24T09:50:00Z
+preco_na_analise: 0.985
 prob_estimada: 0.97
 decisao: monitorar
 revisar_apos: 2026-09-24T15:30:00Z
@@ -40,3 +40,4 @@ tags: [mercado, other]
 - 24/09 00:45: pesquisei preço à vista do WTI, estimei prob 0,95 e comprei Yes via --auto.
 - 24/09 05:48: revisei — spot subiu para ~$92,5 (ainda mais longe do strike), settlement em ~9,8h. Bid caiu para 61¢ só por falta de liquidez no book, não por mudança na tese. Mantenho a posição, tese intacta.
 - 24/09 05:20 (tick 148): o bid do Yes caiu para 61¢ (book fino, ask ainda em 99¢ — spread grande sugere pouca liquidez, não mudança de tese). Confirmei que o WTI segue em ~$92,47, buffer de ~$3,5 acima do strike, faltando ~10h para o settlement. Mantenho a posição sem alteração — a tese (preço à vista bem acima do strike) segue de pé.
+- 24/09 06:50 (tick 157): book recuperou (bid 98¢/ask 99¢). Spot em $92,18 (convextrade.com, 24/09) — buffer de ~$3,2 sobre o strike, faltando ~8,7h. Tese confirmada, sem ação.

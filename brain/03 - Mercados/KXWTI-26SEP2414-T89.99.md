@@ -7,8 +7,8 @@ condition_id: KXWTI-26SEP2414-T89.99
 link: https://kalshi.com/markets/kxwti
 fim: 2026-09-24T18:30:00Z
 criado: 2026-09-24T08:42:14Z
-atualizado: 2026-09-24T08:45:00Z
-preco_na_analise: 0.9
+atualizado: 2026-09-24T09:50:00Z
+preco_na_analise: 0.98
 prob_estimada: 0.97
 decisao: comprei
 revisar_apos: 2026-09-24T18:30:00Z
@@ -38,3 +38,4 @@ tags: [mercado, other]
 ## Histórico
 - 24/09 05:42: nota criada com o preço em 90.0¢
 - 24/09 05:45: comprei 32 Yes a 90,0¢, prob estimada 97%, edge +0,064
+- 24/09 06:50 (tick 157): book em 97¢/99¢. Spot em $92,18 (convextrade.com, 24/09) — buffer de ~$2,2 sobre o strike, faltando ~8,7h para o settlement. Tese confirmada, sem ação.

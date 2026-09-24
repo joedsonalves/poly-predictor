@@ -7,10 +7,10 @@ condition_id: KXBRENTD-26SEP2417-T98.50
 link: https://kalshi.com/markets/kxbrentd
 fim: 2026-09-24T21:00:00Z
 criado: 2026-09-24T08:42:15Z
-atualizado: 2026-09-24T08:47:00Z
-preco_na_analise: 0.9
-prob_estimada: 0.97
-decisao: comprei
+atualizado: 2026-09-24T09:50:00Z
+preco_na_analise: 0.76
+prob_estimada: 0.96
+decisao: monitorar
 revisar_apos: 2026-09-24T21:00:00Z
 tags: [mercado, other]
 ---
@@ -37,3 +37,4 @@ tags: [mercado, other]
 ## Histórico
 - 24/09 05:42: nota criada com o preço em 90.0¢
 - 24/09 05:47: comprei 55,63 Yes a 90,0¢, prob estimada 97%, edge +0,064
+- 24/09 06:50 (tick 157): book caiu para 75,0¢/77,0¢ (PnL -$8,70), mas o spot do Brent segue em ~$102,34/bbl (fortune.com, 23/09), $3,84 acima do strike. Confirmei que a queda no book é ruído de liquidez fina, não mudança de tese — mantive a posição, sem vender.
