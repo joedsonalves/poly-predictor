@@ -7,11 +7,11 @@ condition_id: KXWTI-26SEP2414-T88.99
 link: https://kalshi.com/markets/kxwti
 fim: 2026-09-24T18:30:00Z
 criado: 2026-09-24T03:42:04Z
-atualizado: 2026-09-24T03:45:00Z
-preco_na_analise: 0.88
-prob_estimada: 0.95
-decisao: comprei
-revisar_apos: 2026-09-24T15:30:00Z
+atualizado: 2026-09-24T08:20:00Z
+preco_na_analise: 0.61
+prob_estimada: 0.94
+decisao: monitorar
+revisar_apos: 2026-09-24T14:00:00Z
 tags: [mercado, other]
 ---
 
@@ -38,3 +38,4 @@ tags: [mercado, other]
 ## Histórico
 - 24/09 00:42: nota criada com o preço em 88.0¢
 - 24/09 00:45: pesquisei preço à vista do WTI, estimei prob 0,95 e comprei Yes via --auto.
+- 24/09 05:20 (tick 148): o bid do Yes caiu para 61¢ (book fino, ask ainda em 99¢ — spread grande sugere pouca liquidez, não mudança de tese). Confirmei que o WTI segue em ~$92,47, buffer de ~$3,5 acima do strike, faltando ~10h para o settlement. Mantenho a posição sem alteração — a tese (preço à vista bem acima do strike) segue de pé.
