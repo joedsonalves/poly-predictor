@@ -42,3 +42,9 @@ concorda com o mercado; os sinais aparecem só nas discrepâncias maiores (cauda
 
 ## Resultados
 _(atualizado na revisão diária)_
+
+- 2026-09-24: 26 encerradas, 57,7% de acerto, PnL +$34,16, ROI +11,7%. Brier do modelo 0,106 vs mercado
+  0,114 — parecido, sem edge claro. No laboratório, habilidade agregada -1,0% (levemente pior que o
+  mercado); por prazo, só o corte "< 6h" mostra habilidade positiva (+1,4%), 6-24h e 1-3d negativos.
+  Perda notável do dia: dois strikes de XRP ("$1.43991" e "$1.47991", No) bateram 100% de perda —
+  ver [[05 - Lições/2026-09-24 - Ripple bateu acima dos dois strikes]].
