@@ -113,7 +113,7 @@ enabled = true
 model = "sonnet"
 effort = "medium"
 timeout_minutes = 8
-every_n_ticks = 60              # 30 ticks de 10 min = agente a cada ~5 h (economia de tokens); com plano maior, 1 = todo tick
+every_n_ticks = 30              # 30 ticks de 10 min = agente a cada ~5 h (economia de tokens); com plano maior, 1 = todo tick
 urgent_min_gap_minutes = 60     # urgência (posição do agente pedindo atenção) chama o agente no máximo 1x por hora
 skip_when_idle = true           # não chamo o Claude quando não há nada novo para pesquisar, revisar ou registrar
 active_hours = "00-24"          # janela (horário local) em que o agente pode rodar, ex.: "08-23"
