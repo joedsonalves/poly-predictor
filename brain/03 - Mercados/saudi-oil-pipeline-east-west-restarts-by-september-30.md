@@ -7,11 +7,11 @@ condition_id: 0x2a25f3fd54fd0b18fee936f7f6b701e119c86f08f6d2a621b995193851014fb3
 link: https://polymarket.com/event/saudi-oil-pipeline-east-west-restarts-byptptpt/saudi-oil-pipeline-east-west-restarts-by-september-30
 fim: 2026-10-01T03:59:00Z
 criado: 2026-09-23T15:12:50Z
-atualizado: 2026-09-25T02:20:00Z
-preco_na_analise: 0.37
-prob_estimada: 0.96
-decisao: comprei
-revisar_apos: 2026-09-26T12:00:00Z
+atualizado: 2026-09-25T12:31:00Z
+preco_na_analise: 0.33
+prob_estimada: 0.60
+decisao: monitorar
+revisar_apos: 2026-09-27T12:00:00Z
 tags: [mercado, other]
 ---
 
@@ -44,10 +44,20 @@ tags: [mercado, other]
 - 23/09 12:12: nota criada com o preço em 51.0¢
 - 23/09 12:20: comprei Yes a 51¢, prob estimada 78%, decisão registrada.
 - 23/09 19:40: preço caiu para 47¢ sem notícia nova que quebre a tese (continua sem comunicado oficial do Ministério, mas o reinício físico segue confirmado por múltiplas fontes). Tentei reforçar a posição (`--auto`) e o robô recusou por falta de espaço de risco — mantive a posição como está.
-- 24/09 23:20 (tick 255): preço caiu mais, para 34-37¢ ("caiu -12% em 24h" no briefing). Busquei de novo e achei o
-  comunicado que faltava: SPA (agência oficial de notícias do governo saudita, spa.gov.sa/en/w2557744) publicou
-  "Ministry of Energy: Energy Facilities and East–West Pipeline Affected by the Attacks Have Recovered and Restored
-  Operational Capacity, Enhancing Supply Reliability" — isso é exatamente a fonte oficial do governo saudita que a
-  regra exige, e o texto diz explicitamente que a capacidade operacional foi restaurada (qualifica mesmo que fosse
-  parcial). Reforcei a posição (mais 6.3 Yes a 37¢, prob 96%, edge +0.59) — o mercado parece não ter processado
-  ainda esse comunicado oficial, já que caiu justo quando deveria ter subido perto de 99¢.
+- 24/09 23:20 (tick 255): preço caiu mais, para 34-37¢ ("caiu -12% em 24h" no briefing). Achei o comunicado
+  spa.gov.sa/en/w2557744 ("Ministry of Energy: ... Have Recovered and Restored Operational Capacity") e tratei
+  como a confirmação oficial que faltava. Reforcei a posição (mais 6.3 Yes a 37¢, prob 96%, edge +0.59).
+- 25/09 12:31 (tick 314): **correção de erro** — confirmei que o comunicado spa.gov.sa/en/w2557744 é do ataque
+  de **abril/2026** (mirror em globalsecurity.org datado "saudi-260412-spa02" = 12/04/2026), não do ataque atual
+  (fechado em 11/09). Usei uma fonte errada para justificar o reforço de 24/09 — a prob 0.96 estava inflada por
+  esse engano. Busquei de novo por um comunicado oficial específico de setembro (site:spa.gov.sa) e só achei
+  condenações do ataque, nenhum anúncio de reinício. O reinício físico em 22/09 (40% de capacidade, volta total em
+  6-8 semanas) só está confirmado por fontes anônimas ("sources say" — Bloomberg, Reuters via terceiros), o que a
+  regra explicitamente não aceita. Revisei a prob para 60%: o reinício físico é real e a barra da regra é baixa
+  (capacidade parcial qualifica), e o precedente de abril mostra que o Ministério tende a confirmar oficialmente
+  quando o oleoduto volta — mas ainda não achei essa confirmação para o ciclo atual, e o atraso (13 dias sem
+  anúncio, vs. ~2 dias em abril) é um sinal de que pode não vir tão rápido, ou que o governo quer esperar uma
+  recuperação maior antes de anunciar. Com ask a 33¢ o edge (0.60-0.33=0.27) ainda é positivo, mas dada a incerteza
+  e o erro que cometi na análise anterior, decidi **não comprar mais** neste tick e só monitorar — não vendo a
+  posição existente porque a tese central (reinício físico real, precedente de anúncio oficial) não quebrou, só
+  ficou menos sólida do que eu pensava.
