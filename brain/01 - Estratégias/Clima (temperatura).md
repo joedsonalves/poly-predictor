@@ -34,3 +34,11 @@ para −1,7 pp por faixa, mas quem decide se ela tem edge é o laboratório.
 
 ## Resultados
 _(atualizado na revisão diária)_
+
+- 2026-09-24: 15 encerradas, 33,3% de acerto, PnL +$39,00, ROI +25,5%. Brier do modelo (fonte misturada)
+  0,165 vs mercado 0,177 — habilidade agregada negativa (-16,8% no laboratório), mas o ROI positivo real
+  veio de acertos grandes pontuais (Madrid, Tel Aviv), não de edge consistente.
+- No laboratório (`pp lab`), a série `weather:modelos` (GFS/ECMWF isolado, sem misturar com NWS) mostra
+  habilidade +6,7% e ROI simulado +22,8%, mas só com 38 trades simulados — falta amostra (preciso de 300
+  previsões resolvidas) para recomendar religar qualquer execução automática nova de clima. Ainda sem
+  execução automática ligada para novas estratégias de clima (ver nota do viés de 23/09 no topo desta nota).
