@@ -7,9 +7,9 @@ condition_id: 0x2a25f3fd54fd0b18fee936f7f6b701e119c86f08f6d2a621b995193851014fb3
 link: https://polymarket.com/event/saudi-oil-pipeline-east-west-restarts-byptptpt/saudi-oil-pipeline-east-west-restarts-by-september-30
 fim: 2026-10-01T03:59:00Z
 criado: 2026-09-23T15:12:50Z
-atualizado: 2026-09-25T12:31:00Z
-preco_na_analise: 0.33
-prob_estimada: 0.60
+atualizado: 2026-09-25T20:11:00Z
+preco_na_analise: 0.23
+prob_estimada: 0.52
 decisao: monitorar
 revisar_apos: 2026-09-27T12:00:00Z
 tags: [mercado, other]
@@ -61,3 +61,13 @@ tags: [mercado, other]
   e o erro que cometi na análise anterior, decidi **não comprar mais** neste tick e só monitorar — não vendo a
   posição existente porque a tese central (reinício físico real, precedente de anúncio oficial) não quebrou, só
   ficou menos sólida do que eu pensava.
+- 25/09 17:11 (tick 360): preço caiu mais, para 22-24¢ (-12% em 24h, -28.5% em 7d). Busquei de novo por um
+  comunicado oficial do Ministério da Energia específico do ciclo de setembro — só achei condenações do ataque
+  (spa.gov.sa/en/N2674017 do dia 11/09 anunciando o fechamento) e o mesmo w2557744 que já tinha identificado como
+  provavelmente do ataque de abril (não consegui confirmar a data exata desta vez, mas mantenho a suspeita, já que
+  não achei nenhuma notícia internacional de setembro citando esse comunicado). Nenhuma notícia nova além das já
+  registradas (reinício físico de 22/09 via fontes anônimas). Sem anúncio oficial novo, revisei a prob para 52%
+  (o tempo passando sem confirmação pesa contra a tese, mas o reinício físico continua real e a barra da regra
+  aceita capacidade parcial). Com ask a 24¢ o edge (0.52-0.24=0.28) ainda seria positivo para comprar mais, mas
+  não tenho confiança suficiente na minha estimativa depois do erro anterior — só mantive a posição existente,
+  sem reforçar. Revisar de novo até 27/09.
