@@ -7,9 +7,9 @@ condition_id: 0x2a25f3fd54fd0b18fee936f7f6b701e119c86f08f6d2a621b995193851014fb3
 link: https://polymarket.com/event/saudi-oil-pipeline-east-west-restarts-byptptpt/saudi-oil-pipeline-east-west-restarts-by-september-30
 fim: 2026-10-01T03:59:00Z
 criado: 2026-09-23T15:12:50Z
-atualizado: 2026-09-25T20:11:00Z
-preco_na_analise: 0.23
-prob_estimada: 0.52
+atualizado: 2026-09-25T22:01:00Z
+preco_na_analise: 0.22
+prob_estimada: 0.45
 decisao: monitorar
 revisar_apos: 2026-09-27T12:00:00Z
 tags: [mercado, other]
@@ -71,3 +71,13 @@ tags: [mercado, other]
   aceita capacidade parcial). Com ask a 24¢ o edge (0.52-0.24=0.28) ainda seria positivo para comprar mais, mas
   não tenho confiança suficiente na minha estimativa depois do erro anterior — só mantive a posição existente,
   sem reforçar. Revisar de novo até 27/09.
+- 25/09 22:01 (tick 389): preço em 21-23¢. Confirmei via WebFetch que o comunicado spa.gov.sa/en/w2557744 é
+  mesmo do ataque de fevereiro/abril de 2026 (Arab News datou o artigo em 12/04/2026, citando ataques "após 28 de
+  fevereiro") — não é da rodada atual. Busquei de novo por confirmação oficial de setembro e continuo sem achar
+  nenhuma do Ministério da Energia sobre o ciclo atual; só reportagens por fontes anônimas (Reuters/Bloomberg,
+  22/09) que a regra explicitamente não aceita. Já se passaram 14 dias desde o fechamento (11/09) sem anúncio
+  oficial, contra ~6-8 semanas de estimativa para retorno total dado pelas fontes — ou seja, mesmo capacidade
+  parcial (que qualificaria) ainda não foi confirmada oficialmente. Revisei a prob para 45% (peso maior no atraso
+  crescente sem confirmação). Ask a 23¢, edge (0.45-0.23=0.22) ainda positivo, mas mantenho a política de não
+  reforçar dado o histórico de erro nesta análise — só monitorar. Não vendo porque a tese (reinício físico real,
+  barra baixa da regra) não quebrou, só ficou mais incerta quanto ao prazo.
