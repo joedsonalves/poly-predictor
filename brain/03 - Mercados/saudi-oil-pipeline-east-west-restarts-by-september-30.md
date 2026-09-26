@@ -7,9 +7,9 @@ condition_id: 0x2a25f3fd54fd0b18fee936f7f6b701e119c86f08f6d2a621b995193851014fb3
 link: https://polymarket.com/event/saudi-oil-pipeline-east-west-restarts-byptptpt/saudi-oil-pipeline-east-west-restarts-by-september-30
 fim: 2026-10-01T03:59:00Z
 criado: 2026-09-23T15:12:50Z
-atualizado: 2026-09-25T22:01:00Z
-preco_na_analise: 0.22
-prob_estimada: 0.45
+atualizado: 2026-09-26T06:11:00Z
+preco_na_analise: 0.235
+prob_estimada: 0.42
 decisao: monitorar
 revisar_apos: 2026-09-27T12:00:00Z
 tags: [mercado, other]
@@ -84,3 +84,9 @@ tags: [mercado, other]
 - 25/09 22:11 (tick 390): repeti a busca (WebSearch) e cheguei exatamente às mesmas fontes do tick anterior —
   restart de 22/09 só por "sources say" (Bloomberg, US News, etc.), nenhum comunicado oficial novo do Ministério
   da Energia para o ciclo de setembro. Sem informação nova, mantenho prob 45% e a posição como está.
+- 26/09 06:11 (tick 420): nova rodada de busca (WebSearch), mesmas fontes de sempre (US News, Hydrocarbon
+  Processing, The National, Bloomberg, Rigzone) — todas ainda atribuem o restart de 22/09 a "sources say", sem
+  nenhum comunicado formal do Ministério da Energia. Já são 15 dias desde o fechamento sem confirmação oficial,
+  contra 4.9 dias restantes até o prazo (01/10). Baixei a prob para 42% (o prazo apertando pesa mais que o
+  reinício físico real). Ask a 24¢, edge (0.42-0.24=0.18) ainda tecnicamente positivo, mas mantenho a política de
+  não reforçar — só monitorar, sem vender (tese não quebrou, só ficou mais improvável de confirmar a tempo).
