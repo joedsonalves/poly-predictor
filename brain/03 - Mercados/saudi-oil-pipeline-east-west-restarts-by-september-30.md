@@ -7,9 +7,9 @@ condition_id: 0x2a25f3fd54fd0b18fee936f7f6b701e119c86f08f6d2a621b995193851014fb3
 link: https://polymarket.com/event/saudi-oil-pipeline-east-west-restarts-byptptpt/saudi-oil-pipeline-east-west-restarts-by-september-30
 fim: 2026-10-01T03:59:00Z
 criado: 2026-09-23T15:12:50Z
-atualizado: 2026-09-26T16:15:00Z
-preco_na_analise: 0.21
-prob_estimada: 0.33
+atualizado: 2026-09-26T21:16:00Z
+preco_na_analise: 0.17
+prob_estimada: 0.25
 decisao: monitorar
 revisar_apos: 2026-09-27T12:00:00Z
 tags: [mercado, other]
@@ -99,3 +99,11 @@ tags: [mercado, other]
   observa que nem a Aramco nem o Ministério da Energia fizeram comunicado direto. Faltam 4,5 dias. Baixei a prob
   para 33%: 15 dias de silêncio oficial com o oleoduto já bombeando sugerem que Riad prefere não anunciar. Mantive a
   posição sem reforçar. Com 33% contra um bid de 20¢, segurar vale mais que vender.
+- 26/09 18:16 (tick 510): preço em 17-18¢ (máx. de 92,5¢ e -18% em 7d). Fiz três buscas (reinício, comunicado do
+  Ministério/Aramco, exportações por Yanbu) e só achei as mesmas reportagens de 22/09 com "sources say" (US News,
+  The National, Gulf News, Hydrocarbon Processing). As matérias registram que a Aramco "não respondeu ao pedido de
+  comentário". Achei também relatos de fluxo parcial mais forte por volta de 26/09 (Dryad Global), ainda sem nenhum
+  comunicado do governo. Faltam 4,3 dias. O caminho que sobra para o Yes é uma menção oficial até 30/09, por exemplo
+  na nota do Conselho de Ministros de terça (29/09) na SPA ou numa fala do ministro de Energia. Baixei a prob para 25%.
+  Mantive a posição sem reforçar: a tese não quebrou (o oleoduto está bombeando e a regra aceita capacidade parcial),
+  só ficou menos provável de ser confirmada a tempo, e 25% contra um bid de 17¢ ainda favorece segurar.
