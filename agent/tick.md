@@ -50,18 +50,18 @@ pp portfolio | pp report              # posições, caixa, PnL | performance e c
   `smart_money`, `arb`) ou `research` quando a ideia for minha.
 - Taxa de taker: `shares × rate × p × (1 − p)`; o `pp buy` já desconta. Edge = prob − ask − taxa por share.
 
-## Roteiro do tick (nesta ordem, parando quando o tempo apertar)
+## Roteiro do tick (nesta ordem)
 
-**1. Alertas e posições que pedem atenção.** Posições das estratégias quantitativas (`crypto`, `weather`, `arb`)
-são do motor, que sai delas pelo modelo: **não compre, não venda e não "corrija" essas posições** (em 23/09 eu vendi
-um NÃO de BTC a 21,5¢ que o motor tinha acabado de comprar, e isso só somou custo). Para cada posição das outras
-estratégias listada em "Posições que pedem atenção":
-pesquise o que mudou, atualize a nota e decida manter ou vender (`pp sell … --reason`). Posição caindo não é
-motivo para vender; tese quebrada é.
+**1. Posições que pedem atenção.** A lista só traz posições que são suas para decidir: as das estratégias
+quantitativas (`crypto`, `weather`, `arb`) são do motor e ficam fora dela (não compre, não venda nem "corrija"
+essas posições), e as que você revisou há menos de 24 h sem o preço ter andado 8¢ também não voltam. Para cada
+item: pesquise o que mudou, atualize a nota e decida manter ou vender (`pp sell … --reason`). Posição caindo não é
+motivo para vender; tese quebrada é. Não precisa escrever no diário que "não mexeu" em nada que não estava na lista.
 
-**2. Fila de pesquisa.** Escolha até o limite do tick os itens com melhor combinação de *edge provável ×
-confiança × prazo curto*. Pule o que já tem nota recente com decisão tomada e preço parado (o motor já filtra a
-maioria). Para cada item:
+**2. Fila de pesquisa.** A fila já vem do tamanho que cabe nesta execução e só com as categorias configuradas
+(hoje: economia, finanças e commodities — o que um dia pode virar dinheiro real no Brasil). **Pesquise todos os
+itens, na ordem**; não deixe item de fora por categoria nem "por falta de tempo" (o tempo foi dimensionado para a
+fila inteira). Para cada item:
 
    a. `pp market <slug>` — leia as regras inteiras e o book. Se a regra for confusa, suba o edge mínimo para 0,05.
    b. `pp note <slug>` — cria a nota (se já existir, reaproveite).
@@ -89,6 +89,12 @@ maioria). Para cada item:
 - `movers`: ache a notícia que causou o salto. Movimento justificado → talvez seguir; exagero → talvez apostar
   na volta; sem explicação → passar.
 - `new_markets`: preço inicial costuma ser mal calibrado; a taxa-base resolve boa parte.
+- **Dados econômicos** (CPI, emprego, Fed, PIB, gasolina): compare o preço com o consenso dos analistas e com os
+  nowcasts públicos (Cleveland Fed para inflação, Atlanta Fed GDPNow, CME FedWatch para juros, AAA/EIA para
+  gasolina). É onde a pesquisa tem mais chance de achar edge.
+- **Limiar de preço** (índices, petróleo, cobre, câmbio "acima de X" em uma data): o mercado é muito eficiente e o
+  preço à vista é público. Só aposte com um motivo concreto que o preço não reflita (dado já publicado, regra mal
+  lida pelo mercado); "o preço à vista está acima do strike" não é edge (em 24/09 eu perdi US$ 39 assim no petróleo).
 - `smart_money`: descubra por que as carteiras compraram; não siga às cegas.
 - `arb` (cesta de SIM manual): só execute se confirmar que os outcomes são exaustivos (sem "Other", sem chance
   de nenhum vencer). Compre a mesma quantidade em cada perna com `--shares`.
@@ -114,9 +120,8 @@ maioria). Para cada item:
 ## Limites
 
 - No máximo 3 compras por tick feitas por você; nunca mais de uma no mesmo evento.
-- Prefira mercados econômicos e financeiros (cripto, juros, inflação, índices, commodities): no Brasil a Resolução
-  CMN 5.298/2026 proíbe contratos de esporte, política, eleição e entretenimento, então só os econômicos poderão ir
-  para dinheiro real um dia. Os outros continuam valendo em paper, como aprendizado.
+- A fila é filtrada por categoria porque no Brasil a Resolução CMN 5.298/2026 proíbe contratos de esporte,
+  política, eleição e entretenimento: só os econômicos podem virar dinheiro real um dia.
 - Não abro posição em esporte ao vivo nem em mercado que resolve em menos de 1 hora, a não ser que o resultado
   já esteja definido.
 - Não compro acima de 97¢ a não ser que o resultado já esteja definido na fonte oficial.

@@ -175,8 +175,27 @@ def _manage_exits(rep: TickReport, broker: PaperBroker, cat: Catalog, state, pro
             (rep.exits if res.ok else rep.rejections).append(res.message)
 
 
+def breaker_tripped(state, strategy: str, cfg) -> str | None:
+    """Disjuntor: se as últimas operações encerradas da estratégia perderam mais que o limite, ela para de entrar
+    sozinha até eu (ou a revisão) decidir. `strategies.<nome>.breaker_since` recomeça a contagem numa mudança de regra."""
+    r = cfg.risk
+    window, min_n, limit = int(r.get("breaker_window", 30)), int(r.get("breaker_min_trades", 15)), float(r.get("breaker_roi", -0.05))
+    since = str((cfg.get("strategies") or {}).get(strategy, {}).get("breaker_since") or "")
+    trades = [t for t in state.closed if t.strategy == strategy and (t.opened_at or "") >= since][-window:]
+    if len(trades) < min_n:
+        return None
+    invested = sum(t.invested for t in trades)
+    roi = sum(t.pnl for t in trades) / invested if invested else 0.0
+    return f"ROI {roi:+.1%} nas últimas {len(trades)} operações (limite {limit:+.0%})" if roi < limit else None
+
+
 def _auto_execute(rep: TickReport, broker: PaperBroker, ledger: Ledger, cfg) -> None:
     signals = [s for r in rep.results for s in r.signals if s.auto and s.kind in ("trade", "arb")]
+    state0 = ledger.state()
+    tripped = {name: why for name in {s.strategy for s in signals} if (why := breaker_tripped(state0, name, cfg))}
+    for name, why in tripped.items():
+        rep.alerts.append(f"disjuntor de {name}: entradas automáticas suspensas — {why}")
+    signals = [s for s in signals if s.strategy not in tripped]
     signals.sort(key=lambda s: -(s.edge or 0))
     held = {p.market_id for p in ledger.state().positions.values()}
     # Carência: depois de sair de um mercado eu não entro de novo nele (de nenhum lado) por algumas horas. Perto do
@@ -185,6 +204,13 @@ def _auto_execute(rep: TickReport, broker: PaperBroker, ledger: Ledger, cfg) -> 
     cool = float(cfg.risk.get("reentry_cooldown_hours", 2.0))
     since = iso(utcnow() - dt.timedelta(hours=cool))
     held |= {e.get("market_id") for e in ledger.events() if e.get("type") == "fill" and e.get("side") == "SELL" and (e.get("ts") or "") >= since}
+    # Várias posições no mesmo vencimento são a mesma aposta no preço daquela hora (26/09: 9 posições no BTC/ETH
+    # das 17h, caudas dos dois lados, perdendo juntas). Limito quantas o motor abre por evento.
+    per_event: dict[str, int] = {}
+    for p in ledger.state().positions.values():
+        if p.event_id:
+            per_event[p.event_id] = per_event.get(p.event_id, 0) + 1
+    max_per_event = int(cfg.risk.get("max_positions_per_event", 2))
     budget = int(cfg.risk.max_new_positions_per_tick)
     for sig in signals:
         if budget <= 0:
@@ -204,6 +230,8 @@ def _auto_execute(rep: TickReport, broker: PaperBroker, ledger: Ledger, cfg) -> 
             continue
         if sig.market.id in held:
             continue
+        if sig.market.event_id and per_event.get(sig.market.event_id, 0) >= max_per_event:
+            continue
         min_edge = float(cfg.strategies[sig.strategy].get("min_edge", 0.05))
         res = broker.buy(
             sig.market, sig.outcome, prob=sig.model_prob, strategy=sig.strategy, auto=True, min_edge=min_edge,
@@ -212,6 +240,8 @@ def _auto_execute(rep: TickReport, broker: PaperBroker, ledger: Ledger, cfg) -> 
         if res.ok:
             rep.entries.append(f"[{sig.strategy}] {res.message}")
             held.add(sig.market.id)
+            if sig.market.event_id:
+                per_event[sig.market.event_id] = per_event.get(sig.market.event_id, 0) + 1
             budget -= 1
         else:
             rep.rejections.append(f"[{sig.strategy}] {sig.market.slug}: {res.message}")
@@ -233,16 +263,51 @@ def _research_queue(results: list[Result]) -> list[Signal]:
     # os de pesquisa e as cestas de arbitragem que precisam de conferência humana.
     queue = [s for r in results for s in r.signals if s.kind == "research" or (s.kind == "arb" and not s.auto)]
     queue.sort(key=lambda s: (_priority(s), -s.score))
-    return queue
+    # Um item por evento (5 strikes do mesmo mercado de gasolina não são 5 pesquisas) e nada já decidido:
+    # preço abaixo de 5¢ ou acima de 95¢ só entra se for endgame que passou do prazo (conferir o resultado).
+    out, seen = [], set()
+    for s in queue:
+        key = s.market.event_id or s.market.id
+        decided = s.price is None or not 0.05 <= s.price <= 0.95
+        if key in seen or (decided and _priority(s) != PRIORITY["endgame_prazo"] and s.kind != "arb"):
+            continue
+        seen.add(key)
+        out.append(s)
+    # Alterno entre as estratégias (1 de cada por rodada, na ordem de prioridade): 5 mercados de gasolina de
+    # estados diferentes não podem ocupar a execução inteira do agente.
+    groups: dict[int, list[Signal]] = {}
+    for s in out:
+        groups.setdefault(_priority(s), []).append(s)
+    mixed: list[Signal] = []
+    while any(groups.values()):
+        for pr in sorted(groups):
+            if groups[pr]:
+                mixed.append(groups[pr].pop(0))
+    return mixed
 
 
 def _attention(state, marks, now) -> list[str]:
+    """Posições que o agente precisa decidir.
+
+    Ficam de fora (26/09): as quantitativas, que o motor gerencia pelo modelo (listá-las só fazia o agente escrever
+    "não mexi" em todo tick), e as que o agente já revisou há menos de 24 h sem o preço ter andado 8¢ desde então
+    (o oleoduto saudita foi revisado 8 vezes seguidas e comia o tempo das pesquisas novas).
+    """
+    reviewed = load_state().get("reviewed_attention") or {}
     out = []
     for p in state.positions.values():
+        if p.strategy in QUANT:
+            continue
         bid = (marks.get(p.token_id) or (None, None))[0]
         h = hours_until(parse_ts(p.end_date), now)
+        seen = reviewed.get(p.token_id) or {}
+        at = parse_ts(seen.get("at"))
+        fresh = at is not None and (now - at).total_seconds() < 24 * 3600
+        moved = bid is not None and seen.get("bid") is not None and abs(bid - float(seen["bid"])) >= 0.08
+        if fresh and not moved and not (h is not None and 0 < h < 6):
+            continue
         if bid is not None and p.entry_price is not None and bid < p.entry_price - 0.15:
             out.append(f"{p.question[:70]} ({p.outcome}): caiu de {p.entry_price * 100:.0f}¢ para {bid * 100:.0f}¢ — revisar a tese [{p.strategy}] `{p.slug}`")
-        if h is not None and 0 < h < 24 and p.strategy not in QUANT:
+        if h is not None and 0 < h < 24:
             out.append(f"{p.question[:70]} ({p.outcome}): termina em {h:.0f}h [{p.strategy}] `{p.slug}`")
     return out

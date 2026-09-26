@@ -16,6 +16,13 @@ from polypredictor.util import hours_until, iso
 SKIP_CATEGORIES = {"sports", "crypto", "weather"}  # esportes ao vivo e as quantitativas têm tratamento próprio
 
 
+def allowed(m, s) -> bool:
+    """Filtro de categoria da estratégia: `include_categories` (se houver) e `exclude_categories`."""
+    include = set(s.get("include_categories") or [])
+    exclude = set(s.get("exclude_categories", SKIP_CATEGORIES))
+    return (not include or m.category in include) and m.category not in exclude
+
+
 class EndgameStrategy:
     name = "endgame"
     providers = ("polymarket", "kalshi")
@@ -23,12 +30,11 @@ class EndgameStrategy:
     def run(self, ctx: Context) -> Result:
         s = ctx.scfg("endgame")
         res = Result(self.name)
-        skip = set(s.get("exclude_categories", SKIP_CATEGORIES))
         lo, hi = iso(ctx.now - dt.timedelta(days=7)), iso(ctx.now + dt.timedelta(days=s.max_days))
         ms = ctx.catalog.open_markets(
             "end_date BETWEEN ? AND ? AND accepting_orders=1 AND (liquidity>=? OR volume24h>=?)", (lo, hi, s.min_liquidity, s.min_liquidity)
         )
-        ms = [m for m in ms if m.category not in skip and not m.is_updown]
+        ms = [m for m in ms if allowed(m, s) and not m.is_updown]
         ctx.catalog.refresh_prices(ms)
         res.stats["universo"] = len(ms)
         for m in ms:
@@ -75,7 +81,7 @@ class MoversStrategy:
             "volume24h>=? AND (ABS(COALESCE(change_1h,0))>=? OR ABS(COALESCE(change_24h,0))>=?)",
             (s.min_volume_24h, s.min_move_1h, s.min_move_24h),
         )
-        ms = [m for m in ms if m.category not in SKIP_CATEGORIES and not m.is_updown and (m.end_date is None or m.end_date > ctx.now)]
+        ms = [m for m in ms if allowed(m, s) and not m.is_updown and (m.end_date is None or m.end_date > ctx.now)]
         res.stats["universo"] = len(ms)
         for m in ms:
             move = m.change_1h if abs(m.change_1h or 0) >= s.min_move_1h else m.change_24h
@@ -110,12 +116,14 @@ class NewMarketsStrategy:
         ms = ctx.catalog.open_markets("created_at>=? AND (liquidity>=? OR volume24h>=?) AND accepting_orders=1", (since, s.min_liquidity, s.min_liquidity))
         ms = [
             m for m in ms
-            if m.category not in SKIP_CATEGORIES and not m.is_updown and not m.series_slug and (m.end_date is None or m.end_date > ctx.now)
+            if allowed(m, s) and not m.is_updown and (m.provider == "kalshi" or not m.series_slug) and (m.end_date is None or m.end_date > ctx.now)
         ]
         res.stats["universo"] = len(ms)
         for m in ms:
             if ctx.recently_researched(m, m.best_ask):
                 continue
+            if m.best_ask is None or not 0.05 <= m.best_ask <= 0.95:
+                continue  # sem incerteza não há o que pesquisar
             age_h = (ctx.now - m.created_at).total_seconds() / 3600 if m.created_at else 0
             res.signals.append(
                 Signal(
