@@ -7,9 +7,9 @@ condition_id: 0x2a25f3fd54fd0b18fee936f7f6b701e119c86f08f6d2a621b995193851014fb3
 link: https://polymarket.com/event/saudi-oil-pipeline-east-west-restarts-byptptpt/saudi-oil-pipeline-east-west-restarts-by-september-30
 fim: 2026-10-01T03:59:00Z
 criado: 2026-09-23T15:12:50Z
-atualizado: 2026-09-26T11:15:00Z
-preco_na_analise: 0.245
-prob_estimada: 0.40
+atualizado: 2026-09-26T16:15:00Z
+preco_na_analise: 0.21
+prob_estimada: 0.33
 decisao: monitorar
 revisar_apos: 2026-09-27T12:00:00Z
 tags: [mercado, other]
@@ -94,3 +94,8 @@ tags: [mercado, other]
   (US News, The National, Egypt Oil & Gas, Pipeline Journal), todas com "sources say" e nenhum comunicado do
   Ministério da Energia. Faltam 4,7 dias até o prazo. Baixei a prob para 40%. Mantive a posição sem reforçar: a tese
   não quebrou, o reinício físico continua real e só falta o anúncio oficial.
+- 26/09 13:11 (tick 480): preço em 20-21¢ (bid/ask), -11% em 24h. A busca trouxe as mesmas reportagens de 22/09
+  (US News, The National, Pipeline Technology Journal, Egypt Oil & Gas), todas com "sources say"; o próprio resumo
+  observa que nem a Aramco nem o Ministério da Energia fizeram comunicado direto. Faltam 4,5 dias. Baixei a prob
+  para 33%: 15 dias de silêncio oficial com o oleoduto já bombeando sugerem que Riad prefere não anunciar. Mantive a
+  posição sem reforçar. Com 33% contra um bid de 20¢, segurar vale mais que vender.
