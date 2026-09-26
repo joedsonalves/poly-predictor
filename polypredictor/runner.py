@@ -466,7 +466,7 @@ def _run(agent_flag: bool | None, ship_flag: bool | None) -> int:
                 + (f" — {agent_result.get('error')}" if not agent_result.get("ok") else f" — {_first_line(agent_result.get('summary', ''))}"))
             _record_agent(agent_result, review_due)
             if agent_result.get("ok"):
-                save_state(agent_seen_attention=attention_keys(rep))
+                save_state(agent_seen_attention=attention_keys(rep), reviewed_attention=_reviewed(rep))
         else:
             say(f"Agente não chamado: {why}")
             entry["agent_skipped"] = why
@@ -494,6 +494,24 @@ def _run(agent_flag: bool | None, ship_flag: bool | None) -> int:
     append_history(entry)
     save_state(last_tick_end=iso(), last_tick_seconds=entry["seconds"], last_tick=entry)
     return 1 if "error" in entry else 0
+
+
+def _reviewed(rep) -> dict:
+    """Preço de cada posição que estava na atenção quando o agente revisou (para não repetir sem novidade)."""
+    st = load_state()
+    out = {k: v for k, v in (st.get("reviewed_attention") or {}).items()
+           if (parse_ts(v.get("at")) or utcnow()) > utcnow() - dt.timedelta(days=3)}
+    slugs = {line.rsplit("`", 2)[-2] for line in rep.attention if line.count("`") >= 2}
+    try:
+        from polypredictor.paper.ledger import Ledger
+
+        for p in Ledger().state().positions.values():
+            if p.slug in slugs:
+                bid = (rep.marks.get(p.token_id) or (None, None))[0]
+                out[p.token_id] = {"bid": bid, "at": iso()}
+    except Exception as exc:  # não pode derrubar o tick
+        log.warning("não consegui guardar as revisões do agente: %s", exc)
+    return out
 
 
 def _record_agent(result: dict, review_due: bool) -> None:

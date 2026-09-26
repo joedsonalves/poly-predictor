@@ -14,6 +14,7 @@ KALSHI_CATEGORIES = {
     "Elections": "politics", "Economics": "economics", "Financials": "finance", "Companies": "finance",
     "Entertainment": "culture", "Culture": "culture", "Social": "culture", "Mentions": "mentions",
     "Science and Technology": "tech", "World": "geopolitics", "Health": "other", "Transportation": "other",
+    "Commodities": "commodities", "AI": "tech", "Business": "finance", "Exotics": "other", "Education": "other",
 }
 
 

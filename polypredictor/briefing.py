@@ -23,9 +23,14 @@ def _signal_line(s, notes: dict) -> str:
     return f"**[{s.strategy}]** {s.market.label[:110]} — {s.outcome}{price} — {s.reason} | `{s.market.slug}`{tag}"
 
 
-def briefing_markdown(rep: TickReport, max_research: int = 15) -> str:
+def briefing_markdown(rep: TickReport, max_research: int | None = None) -> str:
     s = rep.summary
     notes = brain.market_notes()
+    # A fila tem exatamente o que o agente consegue pesquisar numa execução: nada de "deixei de fora".
+    if max_research is None:
+        from polypredictor import config
+
+        max_research = int(config.load().agent.get("max_research_per_tick", 3))
     out = [
         f"# Briefing — tick {rep.tick} — {fmt_local(rep.started)} (horário de Brasília)",
         f"Modo **PAPER** | patrimônio {usd(s.equity)} ({pct(s.roi, sign=True)}) | caixa {usd(s.cash)} | posições {usd(s.positions_value)} | "
@@ -78,7 +83,7 @@ def briefing_markdown(rep: TickReport, max_research: int = 15) -> str:
     if not any_quant:
         out.append("- Nenhum sinal quantitativo acima do edge mínimo.")
 
-    out.append(f"\n## Fila de pesquisa para o agente (top {max_research})")
+    out.append(f"\n## Fila de pesquisa para o agente ({min(max_research, len(rep.research))} de {len(rep.research)} candidatos; pesquise todos)")
     if rep.research:
         out += [f"{i}. {_signal_line(x, notes)}" for i, x in enumerate(rep.research[:max_research], 1)]
     else:
