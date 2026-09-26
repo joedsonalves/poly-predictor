@@ -81,3 +81,6 @@ tags: [mercado, other]
   crescente sem confirmação). Ask a 23¢, edge (0.45-0.23=0.22) ainda positivo, mas mantenho a política de não
   reforçar dado o histórico de erro nesta análise — só monitorar. Não vendo porque a tese (reinício físico real,
   barra baixa da regra) não quebrou, só ficou mais incerta quanto ao prazo.
+- 25/09 22:11 (tick 390): repeti a busca (WebSearch) e cheguei exatamente às mesmas fontes do tick anterior —
+  restart de 22/09 só por "sources say" (Bloomberg, US News, etc.), nenhum comunicado oficial novo do Ministério
+  da Energia para o ciclo de setembro. Sem informação nova, mantenho prob 45% e a posição como está.
