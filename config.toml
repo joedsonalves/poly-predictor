@@ -110,8 +110,8 @@ top_n = 8
 
 [agent]
 enabled = true
-model = "sonnet"
-effort = "medium"
+model = "opus"
+effort = "max"
 timeout_minutes = 8
 every_n_ticks = 30              # 30 ticks de 10 min = agente a cada ~5 h (economia de tokens); com plano maior, 1 = todo tick
 urgent_min_gap_minutes = 60     # urgência (posição do agente pedindo atenção) chama o agente no máximo 1x por hora
