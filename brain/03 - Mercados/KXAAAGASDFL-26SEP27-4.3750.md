@@ -7,9 +7,9 @@ condition_id: KXAAAGASDFL-26SEP27-4.3750
 link: https://kalshi.com/markets/kxaaagasdfl
 fim: 2026-09-27T03:59:00Z
 criado: 2026-09-26T21:13:52Z
-atualizado: 2026-09-26T21:15:00Z
-preco_na_analise: 0.90
-prob_estimada: 0.45
+atualizado: 2026-09-27T01:08:00Z
+preco_na_analise: 0.95
+prob_estimada: 0.70
 decisao: passar
 revisar_apos: 2026-09-27T12:00:00Z
 tags: [mercado, economics]
@@ -37,3 +37,8 @@ tags: [mercado, economics]
 ## Histórico
 - 26/09 18:13: nota criada com o preço em 90.0¢
 - 26/09 18:15 (tick 510): pesquisei a AAA e passei. O sinal endgame não vale aqui: a Flórida está a 2¢ do strike e caindo.
+- 26/09 22:08 (tick 533): a AAA ainda mostra $4.3963 (as of 9/26), mas o book fechou em Yes 92¢/95¢ e No 5¢/8¢
+  (antes era 21¢/90¢). Alguém entrou pesado no Yes, provavelmente com o GasBuddy ao vivo (a mim ele devolve 403).
+  Movimento sem explicação que eu consiga checar: subi minha estimativa para ~70% Yes, e o No a 8¢ só teria edge
+  se o mercado estivesse errado, o que não consigo provar. Passei de novo. Vou conferir o resultado em 27/09 para
+  saber se a tendência da AAA ou o book acerta nesses mercados estaduais.
