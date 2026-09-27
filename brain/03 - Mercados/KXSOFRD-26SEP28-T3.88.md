@@ -7,9 +7,9 @@ condition_id: KXSOFRD-26SEP28-T3.88
 link: https://kalshi.com/markets/kxsofrd
 fim: 2026-09-28T11:59:00Z
 criado: 2026-09-27T02:14:05Z
-atualizado: 2026-09-27T02:18:00Z
-preco_na_analise: 0.93
-prob_estimada: 0.88
+atualizado: 2026-09-27T17:30:00Z
+preco_na_analise: 0.94
+prob_estimada: 0.90
 decisao: passar
 revisar_apos: 2026-09-28T13:00:00Z
 tags: [mercado, economics]
@@ -40,3 +40,4 @@ tags: [mercado, economics]
 ## Histórico
 - 26/09 23:14: nota criada com o preço em 93.0¢
 - 26/09 23:18 (tick 540): li a série do NY Fed e passei (prob 88% de Yes contra 93¢).
+- 27/09 14:30 (tick 630): o Yes subiu para 94¢ (No 6¢/7¢) sem dado oficial novo (a SOFR de 25/09 só sai segunda às 8h ET). Com o No a 7¢ + taxa (~7,5¢), 12% daria 4,5¢ de edge, mas a alta do Yes sugere que quem vê o repo do dia 25 (índice GCF da DTCC) está vendo taxa firme; ajusto para ~90% de Yes e passo de novo.
