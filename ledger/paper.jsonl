@@ -204,3 +204,6 @@
 {"ts": "2026-09-27T21:11:12Z", "mode": "paper", "type": "settle", "token_id": "K:KXBTCD-26SEP2717-T84499.99:no", "slug": "KXBTCD-26SEP2717-T84499.99", "payout": 0.0, "shares": 80.72}
 {"ts": "2026-09-27T21:11:12Z", "mode": "paper", "type": "settle", "token_id": "K:KXBTC-26SEP2717-B84625:no", "slug": "KXBTC-26SEP2717-B84625", "payout": 0.0, "shares": 22.86}
 {"ts": "2026-09-27T21:11:12Z", "mode": "paper", "type": "settle", "token_id": "K:KXBTC-26SEP2717-B84875:no", "slug": "KXBTC-26SEP2717-B84875", "payout": 1.0, "shares": 12.4}
+{"ts": "2026-09-27T21:41:11Z", "mode": "paper", "type": "settle", "token_id": "K:KXXRPD-26SEP2717-T1.5599:yes", "slug": "KXXRPD-26SEP2717-T1.5599", "payout": 0.0, "shares": 38.29}
+{"ts": "2026-09-27T21:41:11Z", "mode": "paper", "type": "settle", "token_id": "K:KXXRPD-26SEP2717-T1.4999:no", "slug": "KXXRPD-26SEP2717-T1.4999", "payout": 0.0, "shares": 32.83}
+{"ts": "2026-09-27T21:41:11Z", "mode": "paper", "type": "settle", "token_id": "K:KXXRP-26SEP2717-B1.5299500:no", "slug": "KXXRP-26SEP2717-B1.5299500", "payout": 0.0, "shares": 3.57}
