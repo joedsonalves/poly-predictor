@@ -7,9 +7,9 @@ condition_id: KXAAAGASW-26SEP28-4.4760
 link: https://kalshi.com/markets/kxaaagasw
 fim: 2026-09-28T03:59:00Z
 criado: 2026-09-27T17:24:09Z
-atualizado: 2026-09-27T17:30:00Z
-preco_na_analise: 0.41
-prob_estimada: 0.28
+atualizado: 2026-09-27T18:40:00Z
+preco_na_analise: 0.455
+prob_estimada: 0.33
 decisao: comprei
 revisar_apos: 2026-09-28T12:00:00Z
 tags: [mercado, economics]
@@ -39,3 +39,8 @@ tags: [mercado, economics]
 ## Histórico
 - 27/09 14:24: nota criada com o preço em 39.0¢
 - 27/09 14:30 (tick 630): comprei o No a 62,9¢ com a queda acelerando na AAA.
+- 27/09 15:40 (tick 637): o Yes subiu para 45¢/46¢ (No 54¢/55¢) sem dado novo da AAA, com US$ 480 de bid no Yes. Achei
+  mais um motivo a favor do No: o RBOB caiu 15,3¢ na sexta, a $3,4114/gal ([BOE Report](https://boereport.com/2026/09/25/oil-prices-slide-about-2-as-us-iran-explore-path-out-of-war/)),
+  e o Meio-Oeste segue desmontando o pico da parada de Joliet (Wisconsin -1,8¢ no último dia). O GasBuddy tem
+  checagem anti-robô e ficou fora. Como alguém pode estar vendo em tempo real uma queda mais lenta, subi o Yes de
+  28% para 33% (No 67% contra bid de 54¢). **Mantive**, sem aumentar: US$ 43 já é ~6% da banca num dado de um dia só.
