@@ -7,9 +7,9 @@ condition_id: KXAAAGASW-26SEP28-4.4800
 link: https://kalshi.com/markets/kxaaagasw
 fim: 2026-09-28T03:59:00Z
 criado: 2026-09-27T01:02:56Z
-atualizado: 2026-09-27T01:08:00Z
-preco_na_analise: 0.54
-prob_estimada: 0.48
+atualizado: 2026-09-27T18:40:00Z
+preco_na_analise: 0.15
+prob_estimada: 0.11
 decisao: passar
 revisar_apos: 2026-09-28T12:00:00Z
 tags: [mercado, economics]
@@ -43,3 +43,7 @@ tags: [mercado, economics]
 ## Histórico
 - 26/09 22:02: nota criada com o preço em 54.0¢
 - 26/09 22:08 (tick 533): li a AAA e passei. Mercado no preço justo da extrapolação.
+- 27/09 15:40 (tick 637): a AAA de 27/09 veio em **$4.4798** (-0,76¢), então agora o Yes precisa de uma **alta** de
+  mais de 0,02¢ no dia. Com o RBOB -15,3¢ na sexta e a queda acelerando, estimo 11% de Yes (89% de No). Book: Yes
+  13¢/16¢, No 84¢/87¢. No a 87¢ com taxa de ~0,8¢ dá edge de ~+1,2¢ (< 3¢); Yes a 16¢ tem edge negativo. Passei de
+  novo. Também já tenho o No de 4,4760 no mesmo evento, que ganha no mesmo cenário.
