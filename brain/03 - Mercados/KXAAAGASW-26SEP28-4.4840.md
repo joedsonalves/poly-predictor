@@ -7,9 +7,9 @@ condition_id: KXAAAGASW-26SEP28-4.4840
 link: https://kalshi.com/markets/kxaaagasw
 fim: 2026-09-28T03:59:00Z
 criado: 2026-09-26T21:13:48Z
-atualizado: 2026-09-26T21:15:00Z
-preco_na_analise: 0.12
-prob_estimada: 0.11
+atualizado: 2026-09-27T02:19:00Z
+preco_na_analise: 0.15
+prob_estimada: 0.12
 decisao: passar
 revisar_apos: 2026-09-28T12:00:00Z
 tags: [mercado, economics]
@@ -38,3 +38,7 @@ tags: [mercado, economics]
 ## Histórico
 - 26/09 18:13: nota criada com o preço em 11.0¢
 - 26/09 18:15 (tick 510): pesquisei a AAA e passei (prob 11% contra 8¢/12¢).
+- 26/09 23:19 (tick 540): voltou como `movers` (-24pp em 24 h). O salto é a própria leitura de 26/09 da AAA
+  ($4.4874, -0,44¢), que eu já tinha visto; nada novo publicado desde então (a AAA só atualiza de madrugada e o
+  GasBuddy pediu verificação anti-robô, que não contornei). Book Yes 14¢/15¢, No 85¢/86¢. Estimo 12% de Yes: o
+  Yes a 15¢ precisaria de ≥18,9% e o No a 86¢ de ≥89,8% (eu tenho 88%). Passei de novo.
