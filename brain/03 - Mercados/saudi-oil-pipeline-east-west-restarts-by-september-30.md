@@ -7,11 +7,11 @@ condition_id: 0x2a25f3fd54fd0b18fee936f7f6b701e119c86f08f6d2a621b995193851014fb3
 link: https://polymarket.com/event/saudi-oil-pipeline-east-west-restarts-byptptpt/saudi-oil-pipeline-east-west-restarts-by-september-30
 fim: 2026-10-01T03:59:00Z
 criado: 2026-09-23T15:12:50Z
-atualizado: 2026-09-26T21:16:00Z
-preco_na_analise: 0.17
-prob_estimada: 0.25
+atualizado: 2026-09-27T22:38:00Z
+preco_na_analise: 0.15
+prob_estimada: 0.16
 decisao: monitorar
-revisar_apos: 2026-09-27T12:00:00Z
+revisar_apos: 2026-09-29T12:00:00Z
 tags: [mercado, other]
 ---
 
@@ -107,3 +107,14 @@ tags: [mercado, other]
   na nota do Conselho de Ministros de terça (29/09) na SPA ou numa fala do ministro de Energia. Baixei a prob para 25%.
   Mantive a posição sem reforçar: a tese não quebrou (o oleoduto está bombeando e a regra aceita capacidade parcial),
   só ficou menos provável de ser confirmada a tempo, e 25% contra um bid de 17¢ ainda favorece segurar.
+- 27/09 19:30 (tick 660): preço em 15-17¢. Duas buscas (Ministério da Energia/oleoduto operacional; Yanbu/Aramco)
+  trouxeram só o de sempre: o reinício de 22/09 via "sources say" (US News, Express Tribune, Maritime Executive,
+  Bloomberg "in process of starting") e a fala do CEO da Aramco de que os fluxos voltariam "em dias", que é da
+  empresa, não do governo, e fala do futuro. Nenhum comunicado do governo saudita dizendo que o oleoduto está
+  operando. São 16 dias de silêncio oficial e faltam ~3,2 dias (prazo 30/09 às 23:59 ET). Sobra a nota do Conselho
+  de Ministros de terça (29/09) na SPA ou uma fala do ministro. Baixei a prob para 16%. **Mantive**: a tese não
+  quebrou (o oleoduto bombeia e capacidade parcial conta), só o prazo apertou; 16% contra bid de 15¢ é empate, e
+  vender no bid só pagaria o spread.
+- 27/09 19:38 (tick 661): voltou para a lista 10 min depois da revisão anterior. Uma busca nova só trouxe as mesmas
+  reportagens de 22/09; o link da Argus "back to full capacity" que apareceu é de 12/04/2026 (ataque de abril), não
+  serve. Sem comunicado do governo saudita. **Mantive** em 16%.

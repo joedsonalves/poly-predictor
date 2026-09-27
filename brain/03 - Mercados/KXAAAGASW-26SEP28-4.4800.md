@@ -7,9 +7,9 @@ condition_id: KXAAAGASW-26SEP28-4.4800
 link: https://kalshi.com/markets/kxaaagasw
 fim: 2026-09-28T03:59:00Z
 criado: 2026-09-27T01:02:56Z
-atualizado: 2026-09-27T18:40:00Z
-preco_na_analise: 0.15
-prob_estimada: 0.11
+atualizado: 2026-09-27T22:30:00Z
+preco_na_analise: 0.12
+prob_estimada: 0.09
 decisao: passar
 revisar_apos: 2026-09-28T12:00:00Z
 tags: [mercado, economics]
@@ -47,3 +47,8 @@ tags: [mercado, economics]
   mais de 0,02¢ no dia. Com o RBOB -15,3¢ na sexta e a queda acelerando, estimo 11% de Yes (89% de No). Book: Yes
   13¢/16¢, No 84¢/87¢. No a 87¢ com taxa de ~0,8¢ dá edge de ~+1,2¢ (< 3¢); Yes a 16¢ tem edge negativo. Passei de
   novo. Também já tenho o No de 4,4760 no mesmo evento, que ganha no mesmo cenário.
+- 27/09 19:30 (tick 660): sem AAA nova (a de 28/09 só sai de madrugada). Patrick De Haan, do GasBuddy
+  ([X, 27/09](https://x.com/GasBuddyGuy/status/2104232836769124759)), diz que a gasolina "voltou a cair" (semana: MI
+  -23¢, OH -20¢, IN/WI -13¢, IL -11¢) e em 26/09 confirmou Joliet 100% de volta. Baixei o Yes para 9%. Book: Yes 8¢/12¢,
+  No 88¢/92¢. No a 92¢ com taxa de ~0,5¢ dá edge de ~-1,5¢; o Yes a 12¢ também não tem edge. Passei (o sinal
+  "movers" de -60 pp só reflete a AAA de 27/09, que já estava no preço).
