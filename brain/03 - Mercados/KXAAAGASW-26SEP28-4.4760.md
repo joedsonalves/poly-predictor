@@ -7,9 +7,9 @@ condition_id: KXAAAGASW-26SEP28-4.4760
 link: https://kalshi.com/markets/kxaaagasw
 fim: 2026-09-28T03:59:00Z
 criado: 2026-09-27T17:24:09Z
-atualizado: 2026-09-27T18:40:00Z
-preco_na_analise: 0.455
-prob_estimada: 0.33
+atualizado: 2026-09-27T22:38:00Z
+preco_na_analise: 0.45
+prob_estimada: 0.30
 decisao: comprei
 revisar_apos: 2026-09-28T12:00:00Z
 tags: [mercado, economics]
@@ -44,3 +44,14 @@ tags: [mercado, economics]
   e o Meio-Oeste segue desmontando o pico da parada de Joliet (Wisconsin -1,8¢ no último dia). O GasBuddy tem
   checagem anti-robô e ficou fora. Como alguém pode estar vendo em tempo real uma queda mais lenta, subi o Yes de
   28% para 33% (No 67% contra bid de 54¢). **Mantive**, sem aumentar: US$ 43 já é ~6% da banca num dado de um dia só.
+- 27/09 19:30 (tick 660, faltam ~6 h para fechar): book No 55¢/58¢ (Yes ~43%). Sem AAA nova. Patrick De Haan, do
+  GasBuddy ([X, 27/09 ~13h de Brasília](https://x.com/GasBuddyGuy/status/2104232836769124759)), diz que já vê a gasolina
+  "caindo de novo" (semana: MI -23¢, OH -20¢, IN/WI -13¢, IL -11¢), e em 26/09 confirmou a refinaria de Joliet 100% de
+  volta. Isso reforça a queda no Meio-Oeste; o risco que sobra é a Costa Leste (Maryland +15¢ na semana) e um domingo
+  com menos remarcação. O painel ao vivo do GasBuddy pediu checagem anti-robô de novo e ficou fora. Subi o No para 70%.
+  **Mantive** sem aumentar: a tese não quebrou, 70% contra bid de 55¢ favorece segurar, e o mercado pode estar vendo
+  em tempo real uma queda mais lenta que eu não consigo ver.
+- 27/09 19:38 (tick 661, faltam ~5 h): book No 55¢/57¢. Nenhum post novo do De Haan depois do "caindo de novo" e a
+  AAA não muda até amanhã. A escada do mercado (>4,476 ~44%, >4,478 22%, >4,480 ~11%) espera queda de ~0,43¢; eu
+  espero ~0,55¢. **Mantive** o No em 70%, sem aumentar. Comprei 5 Yes da Virgínia > 4,225 a 11¢, que ganha no mesmo
+  cenário em que este No perde (queda lenta no domingo). [[03 - Mercados/KXAAAGASDVA-26SEP28-4.2250]]
