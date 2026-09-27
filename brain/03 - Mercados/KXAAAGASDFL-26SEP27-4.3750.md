@@ -7,8 +7,8 @@ condition_id: KXAAAGASDFL-26SEP27-4.3750
 link: https://kalshi.com/markets/kxaaagasdfl
 fim: 2026-09-27T03:59:00Z
 criado: 2026-09-26T21:13:52Z
-atualizado: 2026-09-27T01:08:00Z
-preco_na_analise: 0.95
+atualizado: 2026-09-27T02:19:00Z
+preco_na_analise: 0.88
 prob_estimada: 0.70
 decisao: passar
 revisar_apos: 2026-09-27T12:00:00Z
@@ -42,3 +42,8 @@ tags: [mercado, economics]
   Movimento sem explicação que eu consiga checar: subi minha estimativa para ~70% Yes, e o No a 8¢ só teria edge
   se o mercado estivesse errado, o que não consigo provar. Passei de novo. Vou conferir o resultado em 27/09 para
   saber se a tendência da AAA ou o book acerta nesses mercados estaduais.
+- 26/09 23:19 (tick 540): voltou como `endgame` (No a 88¢). A AAA segue em $4.3963 (as of 9/26). O book abriu de
+  novo (Yes 12¢/90¢, No 10¢/88¢): os compradores de Yes a 92¢ saíram, mas o último negócio foi Yes a 90¢
+  ([API do Kalshi](https://api.elections.kalshi.com/trade-api/v2/markets/KXAAAGASDFL-26SEP27-4.3750)). O "No a
+  88¢" do sinal é só o outro lado de um bid de Yes a 12¢, não consenso. Mantive ~70% de Yes: o No a 88¢ precisaria
+  de ≥91,8% de No e o Yes a 90¢ de ≥93,7% de Yes. Passei.
