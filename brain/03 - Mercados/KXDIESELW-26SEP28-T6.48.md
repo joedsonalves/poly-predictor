@@ -7,9 +7,9 @@ condition_id: KXDIESELW-26SEP28-T6.48
 link: https://kalshi.com/markets/kxdieselw
 fim: 2026-09-28T05:59:00Z
 criado: 2026-09-26T11:12:44Z
-atualizado: 2026-09-26T11:16:00Z
-preco_na_analise: 0.22
-prob_estimada: 0.18
+atualizado: 2026-09-27T01:08:00Z
+preco_na_analise: 0.10
+prob_estimada: 0.12
 decisao: passar
 revisar_apos: 2026-09-27T12:00:00Z
 tags: [mercado, economics]
@@ -46,3 +46,5 @@ tags: [mercado, economics]
 ## Histórico
 - 26/09 08:12: nota criada com o preço em 22.0¢
 - 26/09 08:16 (tick 450): pesquisei a AAA e o Brent. Passei nos dois strikes (6,44 e 6,48) porque não achei edge.
+- 26/09 22:08 (tick 533): AAA igual (diesel $6.4839 as of 9/26, -1,8¢ no dia). O book foi
+  para No 90¢/92¢. Com a queda seguindo, estimo ~88% No; o No a 92¢ + ~0,5¢ de taxa precisaria de ≥ 95,5%. Passei.

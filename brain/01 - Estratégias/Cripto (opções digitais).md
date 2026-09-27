@@ -48,3 +48,8 @@ _(atualizado na revisão diária)_
   mercado); por prazo, só o corte "< 6h" mostra habilidade positiva (+1,4%), 6-24h e 1-3d negativos.
   Perda notável do dia: dois strikes de XRP ("$1.43991" e "$1.47991", No) bateram 100% de perda —
   ver [[05 - Lições/2026-09-24 - Ripple bateu acima dos dois strikes]].
+- 2026-09-26: 50 encerradas, 50% de acerto, PnL **-$179,58**, ROI -23,7%, Brier do modelo 0,089 vs mercado 0,083,
+  CLV -0,4¢. Deixou de cumprir o critério de dinheiro real. No laboratório (4.833 previsões), habilidade -2,2% e
+  ROI simulado -18,3% em 66 trades, negativa em todas as antecedências. As 9 perdas do dia (-$232,47) eram as duas
+  caudas do mesmo fixing: ver [[05 - Lições/2026-09-26 - Duas caudas no mesmo fixing são uma aposta só]]. As regras
+  novas (17:00 UTC de 26/09) ainda não têm amostra própria.
